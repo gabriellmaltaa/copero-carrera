@@ -1,40 +1,40 @@
 /* ============================================================================
- * A LIGA — Direção de Arte Editorial Esportiva (Anti-IA, Futebol de Verdade)
- * Paleta: Carbono Fosco (#0D0F0E) · Grafite Atlético (#151817)
- *         Ouro Taça (#EAB308) · Branco Cal (#F5F6F4) · Verde Gramado (#16A34A)
+ * A LIGA FC 26 — Estética FIFA / EA Sports FC Ultimate Team & Modo Carreira
+ * Paleta: Arena Obsidian (#0A0D12) · Pitch Slate (#121822) · Card Metal (#18202C)
+ *         EA FC Volt Lime (#B8F500) · FUT Gold (#F2BE22) · Ice White (#F4F7FA)
  * ============================================================================ */
 
 :root.dark {
-  --background: 150 7% 5.5%;
-  --foreground: 90 10% 96%;
-  --card: 150 6% 9.2%;
-  --card-foreground: 90 10% 96%;
-  --surface: 150 6% 12%;
-  --surface-foreground: 90 10% 96%;
-  --popover: 150 7% 8%;
-  --popover-foreground: 90 10% 96%;
-  --primary: 45 93% 47%;
-  --primary-foreground: 150 10% 6%;
-  --secondary: 150 6% 14%;
-  --secondary-foreground: 120 4% 70%;
-  --muted: 150 6% 11.5%;
-  --muted-foreground: 120 4% 55%;
-  --accent: 150 6% 15.5%;
-  --accent-foreground: 90 10% 97%;
-  --selected: 45 45% 15%;
-  --selected-foreground: 48 96% 89%;
+  --background: 216 28% 5.5%;
+  --foreground: 210 33% 97%;
+  --card: 216 26% 10.5%;
+  --card-foreground: 210 33% 97%;
+  --surface: 216 24% 13.5%;
+  --surface-foreground: 210 33% 97%;
+  --popover: 216 28% 8.5%;
+  --popover-foreground: 210 33% 97%;
+  --primary: 74 100% 48%;
+  --primary-foreground: 216 32% 6%;
+  --secondary: 216 22% 15.5%;
+  --secondary-foreground: 214 16% 72%;
+  --muted: 216 24% 12.5%;
+  --muted-foreground: 214 14% 58%;
+  --accent: 216 22% 17.5%;
+  --accent-foreground: 210 33% 98%;
+  --selected: 74 60% 16%;
+  --selected-foreground: 74 100% 78%;
   --success: 142 71% 45%;
   --success-foreground: 144 61% 8%;
-  --border: 150 6% 18%;
-  --input: 150 6% 21%;
-  --ring: 45 93% 47%;
-  --radius: 0.45rem;
+  --border: 215 20% 20%;
+  --input: 215 20% 23%;
+  --ring: 74 100% 48%;
+  --radius: 0.35rem;
 }
 
 html,
 body {
-  background-color: #0d0f0e;
-  color: #f5f6f4;
+  background-color: #0a0d12;
+  color: #f4f7fa;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
@@ -46,35 +46,38 @@ body {
   min-height: 100dvh;
 }
 
-/* Authentic matte stadium carbon with subtle diagonal jersey-weave grain (ZERO blurry neon blobs) */
+/* EA Sports FC Arena Pitch Broadcast Canvas (sharp geometric diagonal stadium pattern) */
 .app-layout-content {
   position: relative;
   min-height: calc(100dvh - 56px);
-  padding-bottom: 92px;
-  background-color: #0d0f0e;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.012) 0px,
-    rgba(255, 255, 255, 0.012) 1px,
-    transparent 1px,
-    transparent 9px
-  );
+  padding-bottom: 96px;
+  background-color: #0a0d12;
+  background-image:
+    linear-gradient(135deg, rgba(184, 245, 0, 0.04) 0%, transparent 28%, transparent 72%, rgba(242, 190, 34, 0.04) 100%),
+    repeating-linear-gradient(
+      -52deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 12px
+    );
 }
 
-/* Broadcast Top Bar — solid matte dark with thin gold hairline accent */
+/* FIFA / EA FC Broadcast Header Bar */
 header {
-  background: #101312 !important;
-  border-bottom: 1px solid #252a27 !important;
-  box-shadow: 0 1px 0 rgba(234, 179, 8, 0.14);
+  background: #0d1219 !important;
+  border-bottom: 1px solid #222c3a !important;
+  box-shadow: 0 2px 0 rgba(184, 245, 0, 0.22);
   padding-top: env(safe-area-inset-top, 0px);
 }
 
 header h1 {
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem !important;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  line-height: 1;
+  line-height: 0.92;
 }
 
 .aliga-crest-svg {
@@ -86,29 +89,30 @@ header h1 {
 
 .aliga-brand-tag {
   display: inline-block;
-  margin-left: 6px;
-  padding: 2px 5px;
-  border-radius: 3px;
-  background: #eab308;
-  color: #0b0d0c;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
-  font-size: 10px;
-  font-weight: 800;
+  margin-left: 7px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: #b8f500;
+  color: #090c10;
+  font-family: "Rajdhani", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   vertical-align: middle;
   line-height: 1.1;
+  transform: skewX(-10deg);
 }
 
-/* Nav link styled like sports broadcast tab */
+/* Angled EA FC Navigation Tab */
 header nav a {
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif;
+  font-family: "Rajdhani", "Barlow Condensed", system-ui, sans-serif;
   font-size: 16px !important;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   position: relative;
-  padding: 4px 2px;
+  padding: 4px 4px;
 }
 
 header nav a::after {
@@ -117,26 +121,29 @@ header nav a::after {
   left: 0;
   right: 0;
   bottom: -2px;
-  height: 2px;
-  background: #eab308;
+  height: 3px;
+  background: #b8f500;
+  transform: skewX(-14deg);
 }
 
-/* Sports editorial display typography on main headings */
+/* FIFA / EA FC Display Typography */
 main h1 {
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif;
-  font-weight: 800;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.025em;
+  line-height: 0.96 !important;
 }
 
 main h2,
 main h3 {
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif;
+  font-family: "Rajdhani", "Barlow Condensed", system-ui, sans-serif;
   font-weight: 700;
-  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
-/* Crisp athletic buttons — ZERO neon glow, solid tactile sports UI */
+/* Crisp EA FC Tactical Buttons (Volt Lime primary, beveled athletic feel) */
 main button {
   touch-action: manipulation;
 }
@@ -146,63 +153,76 @@ main button:active:not(:disabled) {
 }
 
 main button[class*="bg-primary"] {
-  background-color: #eab308 !important;
-  color: #0b0d0c !important;
-  border: 1px solid #facc15 !important;
-  font-weight: 800;
-  letter-spacing: 0.015em;
-  box-shadow: 0 2px 0 #a16207;
+  background-color: #b8f500 !important;
+  color: #090c10 !important;
+  border: 1px solid #d4ff4d !important;
+  border-radius: 4px !important;
+  font-family: "Rajdhani", "Barlow Condensed", system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  box-shadow: 0 3px 0 #6b9100;
   transition: background-color 0.14s ease, transform 0.1s ease;
 }
 
 main button[class*="bg-primary"]:hover:not(:disabled) {
-  background-color: #facc15 !important;
+  background-color: #cbff2b !important;
 }
 
 main button[class*="bg-primary"]:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 #a16207;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #6b9100;
 }
 
-/* Radio mode selector pills — sharp scoreboard tabs */
+/* FIFA Mode Selector Pills — angled console selector tabs */
 main [role="radiogroup"] button[role="radio"] {
-  border-radius: 6px !important;
-  border: 1px solid #2a302d;
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif;
-  font-size: 16px !important;
+  border-radius: 4px !important;
+  border: 1px solid #283344;
+  background: #131924;
+  font-family: "Rajdhani", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 15px !important;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
 main [role="radiogroup"] button[role="radio"][aria-checked="true"] {
-  background-color: #eab308 !important;
-  color: #0b0d0c !important;
-  border-color: #facc15 !important;
+  background-color: #b8f500 !important;
+  color: #090c10 !important;
+  border-color: #d4ff4d !important;
 }
 
-/* Hero image framing — crisp editorial photo border */
+/* FIFA Career Decision & Club Cards — crisp metallic chamfer look */
+[data-career-phase="career"] article,
+[data-career-phase="summary"] article,
+[data-career-phase="career"] [class*="border-border"][class*="rounded-"] {
+  border-color: #253041 !important;
+}
+
+/* Cover Art Framing — FIFA Box-Art Style */
 [data-career-phase="intro"] img[src*="header2.jpg"] {
-  border: 1px solid #2b312e !important;
-  border-radius: 8px !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  border: 1px solid #2b384c !important;
+  border-top: 3px solid #b8f500 !important;
+  border-radius: 6px !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.62);
 }
 
 /* Footer */
 footer {
-  background: #101312 !important;
-  border-top: 1px solid #222724 !important;
+  background: #0d1219 !important;
+  border-top: 1px solid #1e2736 !important;
   padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
 }
 
 /* ============================================================================
- * Header Utility Controls: Sound Toggle + Desafios Pill + Google Login
+ * Header Utility Cluster (Sound + Roulette + Desafios + Account)
  * ============================================================================ */
 
 .aliga-header-tools {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .aliga-tool-btn {
@@ -212,29 +232,34 @@ footer {
   gap: 6px;
   height: 34px;
   padding: 0 10px;
-  border-radius: 6px;
-  border: 1px solid #2c332f;
-  background: #181c1a;
-  color: #e4e7e5;
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif;
+  border-radius: 4px;
+  border: 1px solid #283344;
+  background: #141b26;
+  color: #e6edf5;
+  font-family: "Rajdhani", "Barlow Condensed", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .aliga-tool-btn:hover {
-  background: #222825;
-  border-color: #46504b;
+  background: #1c2635;
+  border-color: #465872;
   color: #ffffff;
 }
 
 .aliga-tool-btn.is-icon-only {
   width: 34px;
   padding: 0;
+}
+
+.aliga-tool-btn.aliga-roulette-btn.is-active {
+  border-color: #b8f500;
+  background: rgba(184, 245, 0, 0.14);
 }
 
 .aliga-tool-btn .aliga-badge-count {
@@ -244,15 +269,15 @@ footer {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 4px;
-  background: #eab308;
-  color: #0b0d0c;
+  border-radius: 3px;
+  background: #b8f500;
+  color: #090c10;
   font-size: 11px;
   font-weight: 800;
   line-height: 1;
 }
 
-/* Google Auth Button — clean athletic rectangular pill, no glass blur */
+/* Account Button */
 .aliga-auth-root {
   display: inline-flex;
   align-items: center;
@@ -263,24 +288,26 @@ footer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   height: 34px;
   padding: 0 11px;
-  border-radius: 6px;
-  border: 1px solid #303733;
-  background: #181c1a;
-  color: #f5f6f4;
-  font-family: "Akt Variable", system-ui, -apple-system, sans-serif;
-  font-size: 12.5px;
-  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid #2c384a;
+  background: #141b26;
+  color: #f4f7fa;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .aliga-google-btn:hover:not(:disabled) {
-  background: #232926;
-  border-color: #4a544f;
+  background: #1e2838;
+  border-color: #b8f500;
 }
 
 .aliga-google-btn:disabled {
@@ -289,8 +316,8 @@ footer {
 }
 
 .aliga-google-icon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 
@@ -308,19 +335,19 @@ footer {
   gap: 7px;
   height: 34px;
   padding: 2px 10px 2px 3px;
-  border-radius: 6px;
-  border: 1px solid #eab308;
-  background: #181c1a;
-  color: #f5f6f4;
+  border-radius: 4px;
+  border: 1px solid #b8f500;
+  background: #141b26;
+  color: #f4f7fa;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .aliga-auth-avatar {
   width: 26px;
   height: 26px;
-  border-radius: 4px;
+  border-radius: 3px;
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -329,8 +356,8 @@ footer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #eab308;
-  color: #0b0d0c;
+  background: #b8f500;
+  color: #090c10;
   font-weight: 800;
   font-size: 12px;
 }
@@ -346,25 +373,25 @@ footer {
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  min-width: 220px;
-  border-radius: 8px;
-  border: 1px solid #2d3330;
-  background: #131715;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  min-width: 225px;
+  border-radius: 6px;
+  border: 1px solid #293548;
+  background: #101620;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
   padding: 8px;
   z-index: 500;
 }
 
 .aliga-auth-dropdown-head {
   padding: 6px 8px 9px;
-  border-bottom: 1px solid #262c29;
+  border-bottom: 1px solid #212b3b;
   margin-bottom: 6px;
 }
 
 .aliga-auth-dropdown-name {
   font-size: 13px;
   font-weight: 700;
-  color: #f5f6f4;
+  color: #f4f7fa;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -372,7 +399,7 @@ footer {
 
 .aliga-auth-dropdown-email {
   font-size: 11.5px;
-  color: #9ba39e;
+  color: #93a3b8;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -383,17 +410,17 @@ footer {
   width: 100%;
   text-align: left;
   padding: 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: none;
   background: transparent;
   color: #f87171;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .aliga-auth-logout:hover {
-  background: rgba(248, 113, 113, 0.12);
+  background: rgba(248, 113, 113, 0.14);
 }
 
 .aliga-auth-toast {
@@ -406,22 +433,22 @@ footer {
   z-index: 2147483500;
   max-width: min(92vw, 420px);
   padding: 10px 15px;
-  border-radius: 6px;
-  border-left: 3px solid #eab308;
-  border-top: 1px solid #2c332f;
-  border-right: 1px solid #2c332f;
-  border-bottom: 1px solid #2c332f;
-  background: #141816;
-  color: #f5f6f4;
+  border-radius: 4px;
+  border-left: 4px solid #b8f500;
+  border-top: 1px solid #283344;
+  border-right: 1px solid #283344;
+  border-bottom: 1px solid #283344;
+  background: #111722;
+  color: #f4f7fa;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .aliga-auth-toast.is-error {
-  border-left-color: #f87171;
+  border-left-color: #ef4444;
 }
 
 .aliga-auth-toast.is-visible {
@@ -430,7 +457,7 @@ footer {
 }
 
 /* ============================================================================
- * Gazeta da Liga — Live Matchday News Ticker during Careers
+ * EA FC Career News Feed (Gazeta A Liga + Quick Card Preview Button)
  * ============================================================================ */
 
 .aliga-gazeta {
@@ -440,41 +467,42 @@ footer {
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid #272d2a;
-  background: #141716;
+  border-radius: 4px;
+  border: 1px solid #243041;
+  border-left: 3px solid #b8f500;
+  background: #111722;
   overflow: hidden;
 }
 
 .aliga-gazeta-tag {
   flex-shrink: 0;
-  padding: 3px 7px;
-  border-radius: 3px;
-  background: #eab308;
-  color: #0b0d0c;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: #b8f500;
+  color: #090c10;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1.1;
 }
 
 .aliga-gazeta-tag.is-urgent {
-  background: #dc2626;
+  background: #ef4444;
   color: #ffffff;
 }
 
 .aliga-gazeta-tag.is-trophy {
-  background: #16a34a;
-  color: #ffffff;
+  background: #f2be22;
+  color: #090c10;
 }
 
 .aliga-gazeta-text {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: #e6eae7;
+  color: #e8eff7;
   line-height: 1.3;
   flex: 1;
   min-width: 0;
@@ -482,16 +510,36 @@ footer {
 
 .aliga-gazeta-meta {
   flex-shrink: 0;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #93a3b8;
+}
+
+.aliga-gazeta-cardbtn {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 3px;
+  border: 1px solid #f2be22;
+  background: rgba(242, 190, 34, 0.12);
+  color: #fde047;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #9ba39e;
+  cursor: pointer;
+}
+
+.aliga-gazeta-cardbtn:hover {
+  background: #f2be22;
+  color: #090c10;
 }
 
 /* ============================================================================
- * Achievement & Trophy Celebration FX (Canvas + Sports Broadcast Banner)
+ * Achievement & Trophy Broadcast Banners + Confetti
  * ============================================================================ */
 
 #aliga-fx-canvas {
@@ -524,12 +572,12 @@ footer {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 6px;
-  border: 1px solid #3c3416;
-  border-left: 4px solid #eab308;
-  background: #141716;
-  color: #f5f6f4;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+  border-radius: 4px;
+  border: 1px solid #2e3b4e;
+  border-left: 4px solid #f2be22;
+  background: #111722;
+  color: #f4f7fa;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.78);
   position: relative;
   overflow: hidden;
   animation: aliga-banner-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -546,40 +594,40 @@ footer {
   left: -70%;
   width: 55%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(234, 179, 8, 0.16), transparent);
+  background: linear-gradient(90deg, transparent, rgba(242, 190, 34, 0.2), transparent);
   transform: skewX(-20deg);
   animation: aliga-shine 1.3s ease-out 0.15s 1;
   pointer-events: none;
 }
 
 .aliga-fx-banner.tier-epic {
-  border-color: #eab308;
+  border-color: #f2be22;
   border-left-width: 5px;
-  background: linear-gradient(90deg, #211c0c 0%, #141716 42%);
+  background: linear-gradient(90deg, #241d0a 0%, #111722 44%);
 }
 
 .aliga-fx-banner.tier-pitch {
-  border-left-color: #16a34a;
-  border-color: #1d3b27;
+  border-left-color: #b8f500;
+  border-color: #2f4212;
 }
 
 .aliga-fx-icon {
   width: 42px;
   height: 42px;
   flex-shrink: 0;
-  border-radius: 6px;
-  background: #1e2320;
-  border: 1px solid #343b37;
+  border-radius: 4px;
+  background: #1a2332;
+  border: 1px solid #2f3e54;
   display: grid;
   place-items: center;
   font-size: 20px;
-  color: #eab308;
+  color: #f2be22;
 }
 
 .aliga-fx-banner.tier-epic .aliga-fx-icon {
-  background: #eab308;
-  border-color: #facc15;
-  color: #0b0d0c;
+  background: #f2be22;
+  border-color: #fde047;
+  color: #090c10;
 }
 
 .aliga-fx-body {
@@ -589,25 +637,25 @@ footer {
 
 .aliga-fx-kicker {
   margin: 0 0 2px;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #eab308;
+  color: #f2be22;
 }
 
 .aliga-fx-banner.tier-pitch .aliga-fx-kicker {
-  color: #4ade80;
+  color: #b8f500;
 }
 
 .aliga-fx-title {
   margin: 0;
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  line-height: 1.08;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 0.96;
   text-transform: uppercase;
   color: #ffffff;
 }
@@ -615,30 +663,18 @@ footer {
 .aliga-fx-sub {
   margin: 3px 0 0;
   font-size: 12.5px;
-  color: #b7bfba;
+  color: #b3c0d1;
   line-height: 1.3;
 }
 
 @keyframes aliga-banner-in {
-  from {
-    opacity: 0;
-    transform: translateY(-16px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(-16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes aliga-banner-out {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.97);
-  }
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-12px) scale(0.97); }
 }
 
 @keyframes aliga-shine {
@@ -646,13 +682,12 @@ footer {
   to { left: 130%; }
 }
 
-/* Screen flash on huge trophy win (subtle, crisp, not blinding) */
 .aliga-fx-flash {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 2147483390;
-  background: radial-gradient(circle at 50% 35%, rgba(234, 179, 8, 0.22), transparent 70%);
+  background: radial-gradient(circle at 50% 35%, rgba(242, 190, 34, 0.22), transparent 70%);
   animation: aliga-flash-fade 0.65s ease-out forwards;
 }
 
@@ -662,7 +697,7 @@ footer {
 }
 
 /* ============================================================================
- * Desafios A Liga Modal (Sala de Missões & Troféus)
+ * Shared EA FC Modals (Desafios, Auth, Live Card Preview)
  * ============================================================================ */
 
 .aliga-modal-backdrop {
@@ -673,7 +708,7 @@ footer {
   align-items: center;
   justify-content: center;
   padding: 14px;
-  background: rgba(5, 7, 6, 0.78);
+  background: rgba(5, 8, 12, 0.84);
 }
 
 .aliga-modal-backdrop[hidden] {
@@ -682,14 +717,15 @@ footer {
 
 .aliga-modal-box {
   width: min(560px, 100%);
-  max-height: min(86dvh, 760px);
+  max-height: min(88dvh, 780px);
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
-  border: 1px solid #2b322e;
-  background: #121514;
-  color: #f5f6f4;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+  border-radius: 6px;
+  border: 1px solid #283447;
+  border-top: 3px solid #b8f500;
+  background: #0f141e;
+  color: #f4f7fa;
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.82);
   overflow: hidden;
 }
 
@@ -698,51 +734,51 @@ footer {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 18px 12px;
-  border-bottom: 1px solid #232926;
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid #1f2938;
 }
 
 .aliga-modal-kicker {
-  margin: 0 0 3px;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  margin: 0 0 2px;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #eab308;
+  color: #b8f500;
 }
 
 .aliga-modal-title {
   margin: 0;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
-  font-size: 24px;
-  font-weight: 800;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 1.05;
+  letter-spacing: 0.03em;
+  line-height: 0.95;
 }
 
 .aliga-modal-close {
   width: 34px;
   height: 34px;
-  border-radius: 6px;
-  border: 1px solid #2e3531;
-  background: #1a1f1d;
-  color: #d4dad6;
+  border-radius: 4px;
+  border: 1px solid #2b384c;
+  background: #161f2d;
+  color: #d6e0ec;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
 }
 
 .aliga-modal-close:hover {
-  background: #252c29;
+  background: #222e42;
   color: #ffffff;
 }
 
 .aliga-modal-progress {
   padding: 12px 18px;
-  background: #161a18;
-  border-bottom: 1px solid #232926;
+  background: #131a26;
+  border-bottom: 1px solid #1f2938;
 }
 
 .aliga-modal-progress-row {
@@ -750,20 +786,20 @@ footer {
   justify-content: space-between;
   font-size: 12.5px;
   font-weight: 600;
-  color: #c5cdc8;
+  color: #c2d0e0;
   margin-bottom: 7px;
 }
 
 .aliga-modal-bar {
   height: 7px;
-  border-radius: 999px;
-  background: #242a27;
+  border-radius: 2px;
+  background: #1f2938;
   overflow: hidden;
 }
 
 .aliga-modal-bar-fill {
   height: 100%;
-  background: #eab308;
+  background: #b8f500;
   transition: width 0.3s ease;
 }
 
@@ -780,32 +816,32 @@ footer {
   align-items: center;
   gap: 12px;
   padding: 11px 12px;
-  border-radius: 8px;
-  border: 1px solid #252b28;
-  background: #171b19;
+  border-radius: 4px;
+  border: 1px solid #222d3d;
+  background: #141b27;
 }
 
 .aliga-mission-item.is-done {
-  border-color: #5c4b13;
-  background: #1c1b13;
+  border-color: #7c6210;
+  background: #1d1b12;
 }
 
 .aliga-mission-badge {
   width: 38px;
   height: 38px;
   flex-shrink: 0;
-  border-radius: 6px;
-  border: 1px solid #2e3531;
-  background: #121514;
+  border-radius: 4px;
+  border: 1px solid #2c394d;
+  background: #0e131c;
   display: grid;
   place-items: center;
   font-size: 18px;
 }
 
 .aliga-mission-item.is-done .aliga-mission-badge {
-  background: #eab308;
-  border-color: #facc15;
-  color: #0b0d0c;
+  background: #f2be22;
+  border-color: #fde047;
+  color: #090c10;
 }
 
 .aliga-mission-info {
@@ -815,50 +851,51 @@ footer {
 
 .aliga-mission-name {
   margin: 0;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #f5f6f4;
+  color: #f4f7fa;
 }
 
 .aliga-mission-desc {
   margin: 2px 0 0;
   font-size: 12.5px;
-  color: #9fa8a3;
+  color: #97a8be;
   line-height: 1.3;
 }
 
 .aliga-mission-status {
   flex-shrink: 0;
   padding: 4px 8px;
-  border-radius: 4px;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  border-radius: 3px;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  background: #232926;
-  color: #9ba39e;
+  background: #1f2938;
+  color: #93a3b8;
 }
 
 .aliga-mission-item.is-done .aliga-mission-status {
-  background: #16a34a;
-  color: #ffffff;
+  background: #b8f500;
+  color: #090c10;
 }
 
 /* ============================================================================
- * Carta Colecionável "A Liga Card" (injected on Career Summary)
+ * Customizable FIFA Shield Player Card Studio (6 Authentic Skins)
  * ============================================================================ */
 
 .aliga-card-panel {
-  margin: 18px auto 8px;
-  max-width: 680px;
-  padding: 16px;
-  border-radius: 10px;
-  border: 1px solid #2c332f;
-  background: #141816;
+  margin: 20px auto 10px;
+  max-width: 720px;
+  padding: 18px;
+  border-radius: 6px;
+  border: 1px solid #29364a;
+  border-top: 3px solid #f2be22;
+  background: #101621;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -874,51 +911,94 @@ footer {
 
 .aliga-card-panel-kicker {
   margin: 0 0 2px;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
-  font-size: 11px;
-  font-weight: 800;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #eab308;
+  color: #b8f500;
 }
 
 .aliga-card-panel-title {
   margin: 0;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
-  font-size: 22px;
-  font-weight: 800;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
   text-transform: uppercase;
-  color: #f5f6f4;
+  line-height: 0.95;
+  color: #f4f7fa;
+}
+
+.aliga-skin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.aliga-skin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #2a374b;
+  background: #151d2b;
+  color: #d6e0ec;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+}
+
+.aliga-skin-btn:hover {
+  border-color: #5b7294;
+  background: #1c2739;
+}
+
+.aliga-skin-btn.is-active {
+  border-color: #b8f500;
+  background: rgba(184, 245, 0, 0.14);
+  color: #ffffff;
+}
+
+.aliga-skin-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 .aliga-card-panel-body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 22px;
   flex-wrap: wrap;
 }
 
 .aliga-card-canvas {
-  width: 240px;
+  width: 260px;
   height: auto;
-  border-radius: 10px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.62);
   display: block;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.72));
 }
 
 .aliga-card-actions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-width: 200px;
+  gap: 11px;
+  min-width: 220px;
   flex: 1;
 }
 
 .aliga-card-copy {
   margin: 0;
   font-size: 13px;
-  color: #b4bcb7;
+  color: #aebcd0;
   line-height: 1.45;
 }
 
@@ -929,205 +1009,192 @@ footer {
   gap: 8px;
   min-height: 44px;
   padding: 0 16px;
-  border-radius: 6px;
-  border: 1px solid #facc15;
-  background: #eab308;
-  color: #0b0d0c;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  border-radius: 4px;
+  border: 1px solid #d4ff4d;
+  background: #b8f500;
+  color: #090c10;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 2px 0 #a16207;
+  box-shadow: 0 3px 0 #6b9100;
 }
 
 .aliga-card-btn:hover {
-  background: #facc15;
+  background: #cbff2b;
 }
 
 /* ============================================================================
- * Ranking FAB & Modal — Aligned with A Liga Editorial Sports Style
+ * FIFA Ranking FAB, TOP 1 Showcase Card & OVR Shield Badges
  * ============================================================================ */
 
 .cr-fab {
-  border-radius: 8px !important;
-  border: 1px solid #eab308 !important;
-  background: #141816 !important;
-  color: #f5f6f4 !important;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.58) !important;
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif !important;
+  border-radius: 4px !important;
+  border: 1px solid #f2be22 !important;
+  background: #101621 !important;
+  color: #f4f7fa !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65) !important;
+  font-family: "Rajdhani", system-ui, sans-serif !important;
   font-size: 14px !important;
   letter-spacing: 0.08em !important;
 }
 
 .cr-fab:hover {
-  background: #1c221f !important;
-  border-color: #facc15 !important;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65) !important;
+  background: #172030 !important;
+  border-color: #b8f500 !important;
 }
 
 .cr-modal {
-  border-radius: 10px !important;
-  background: #121514 !important;
-  border: 1px solid #2b322e !important;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78) !important;
+  border-radius: 6px !important;
+  background: #0f141e !important;
+  border: 1px solid #283447 !important;
+  border-top: 3px solid #f2be22 !important;
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.85) !important;
 }
 
 .cr-title {
-  font-family: "Barlow Condensed", "Akt Variable", system-ui, sans-serif !important;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif !important;
   text-transform: uppercase;
-  letter-spacing: 0.02em !important;
+  letter-spacing: 0.03em !important;
+  font-size: 30px !important;
+  line-height: 0.95 !important;
+}
+
+/* TOP 1 Highest OVR FIFA Showcase Banner inside Ranking Modal */
+.cr-fifa-top1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 5px;
+  border: 1px solid #c59326;
+  background: linear-gradient(110deg, #27200d 0%, #141c2a 55%, #0f1520 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+}
+
+.cr-fifa-shield {
+  width: 56px;
+  height: 66px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(8% 0%, 92% 0%, 100% 14%, 100% 72%, 50% 100%, 0% 72%, 0% 14%);
+  color: #0b0e12;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  line-height: 0.88;
+}
+
+.cr-fifa-shield.is-icon {
+  background: linear-gradient(160deg, #fff8e1 0%, #f2be22 52%, #b78114 100%);
+}
+
+.cr-fifa-shield.is-gold {
+  background: linear-gradient(160deg, #fde047 0%, #eab308 55%, #a16207 100%);
+}
+
+.cr-fifa-shield.is-silver {
+  background: linear-gradient(160deg, #f1f5f9 0%, #cbd5e1 60%, #64748b 100%);
+}
+
+.cr-fifa-ovr {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.cr-fifa-pos {
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cr-fifa-top1-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.cr-fifa-top1-tag {
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f2be22;
+}
+
+.cr-fifa-top1-name {
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #ffffff;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cr-fifa-top1-stats {
+  font-size: 12px;
+  color: #b7c6d8;
+  margin-top: 2px;
+}
+
+/* Mini FIFA OVR Shield on each Ranking Row */
+.cr-score.cr-ovr-badge {
+  min-width: 50px !important;
+  height: 54px !important;
+  padding: 4px 6px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  clip-path: polygon(8% 0%, 92% 0%, 100% 15%, 100% 74%, 50% 100%, 0% 74%, 0% 15%);
+  color: #090c10 !important;
+  text-align: center;
+}
+
+.cr-score.cr-ovr-badge.is-icon {
+  background: linear-gradient(160deg, #fff8e1 0%, #f2be22 55%, #b78114 100%);
+}
+
+.cr-score.cr-ovr-badge.is-gold {
+  background: linear-gradient(160deg, #fde047 0%, #eab308 55%, #a16207 100%);
+}
+
+.cr-score.cr-ovr-badge.is-silver {
+  background: linear-gradient(160deg, #f1f5f9 0%, #cbd5e1 60%, #64748b 100%);
+}
+
+.cr-score.cr-ovr-badge.is-bronze {
+  background: linear-gradient(160deg, #fdba74 0%, #c26a2b 65%, #7c3812 100%);
+}
+
+.cr-score.cr-ovr-badge b {
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif !important;
   font-size: 26px !important;
+  line-height: 0.85 !important;
+  color: #090c10 !important;
+}
+
+.cr-score.cr-ovr-badge small {
+  font-family: "Rajdhani", system-ui, sans-serif !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  color: rgba(9, 12, 16, 0.82) !important;
 }
 
 /* ============================================================================
- * Mobile Ergonomics (Phones <= 767px and Narrow Phones <= 420px)
+ * Auth Modal Styles
  * ============================================================================ */
-
-@media (max-width: 767px) {
-  .app-layout-content {
-    padding-bottom: max(96px, calc(env(safe-area-inset-bottom, 0px) + 86px));
-  }
-
-  input,
-  select,
-  textarea {
-    font-size: 16px !important;
-  }
-
-  main button[type="button"],
-  main button[type="submit"],
-  main [role="radio"] {
-    min-height: 44px;
-  }
-
-  main h1 {
-    font-size: clamp(1.85rem, 7.6vw, 2.4rem) !important;
-    line-height: 1.05 !important;
-  }
-
-  main h2 {
-    font-size: clamp(1.35rem, 5.4vw, 1.7rem) !important;
-    line-height: 1.15 !important;
-  }
-
-  main img {
-    max-width: 100%;
-    height: auto;
-  }
-
-  .aliga-brand-tag {
-    display: none;
-  }
-
-  /* Single-tab game: hide unused mobile hamburger so A LIGA sits cleanly on the left */
-  header button[aria-label="Abrir menu"],
-  header button[aria-label="Fechar menu"] {
-    display: none !important;
-  }
-
-  header > div > div:first-child {
-    gap: 8px !important;
-  }
-
-  header .absolute.left-1\/2,
-  header > div > div:first-child > div {
-    position: static !important;
-    left: auto !important;
-    transform: none !important;
-    translate: none !important;
-  }
-
-  header h1 {
-    font-size: 1.25rem !important;
-  }
-
-  .aliga-crest-svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .aliga-gazeta {
-    padding: 8px 10px;
-    gap: 8px;
-  }
-
-  .aliga-gazeta-meta {
-    display: none;
-  }
-
-  /* Bottom sheets on mobile for both Ranking and Desafios */
-  .cr-overlay,
-  .aliga-modal-backdrop {
-    align-items: flex-end;
-    padding: 0;
-  }
-
-  .cr-modal,
-  .aliga-modal-box {
-    width: 100% !important;
-    max-height: 88dvh !important;
-    border-radius: 14px 14px 0 0 !important;
-    border-bottom: none !important;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-
-  .cr-fab {
-    right: 12px;
-    bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    padding: 10px 14px 10px 11px;
-    min-height: 42px;
-  }
-}
-
-@media (max-width: 480px) {
-  .aliga-tool-btn .aliga-tool-label {
-    display: none;
-  }
-  .aliga-tool-btn {
-    padding: 0 8px;
-    height: 32px;
-  }
-  .aliga-google-label-full {
-    display: none;
-  }
-  .aliga-google-label-short {
-    display: inline;
-  }
-  .aliga-google-btn {
-    padding: 0 9px;
-    height: 32px;
-    font-size: 12px;
-    gap: 5px;
-  }
-  .aliga-auth-username {
-    display: none;
-  }
-  .aliga-auth-userbtn {
-    padding: 2px;
-    height: 32px;
-  }
-  .aliga-header-tools {
-    gap: 5px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aliga-fx-banner,
-  .aliga-fx-flash {
-    animation: none !important;
-  }
-}
-
-/* ============================================================================
- * Unified Auth Modal (Email + Google) & Center-Screen Roulette Wheel Styles
- * ============================================================================ */
-
-.aliga-tool-btn.aliga-roulette-btn.is-active {
-  border-color: #eab308;
-  background: rgba(234, 179, 8, 0.14);
-}
 
 .aliga-auth-box {
   width: min(440px, 100%) !important;
@@ -1149,19 +1216,18 @@ footer {
   justify-content: center;
   gap: 10px;
   padding: 0 14px;
-  border-radius: 6px;
-  border: 1px solid #38403c;
-  background: #1b201e;
-  color: #f5f6f4;
+  border-radius: 4px;
+  border: 1px solid #304057;
+  background: #161f2d;
+  color: #f4f7fa;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .aliga-auth-google-full:hover:not(:disabled) {
-  background: #242b28;
-  border-color: #54605a;
+  background: #1f2b3f;
+  border-color: #b8f500;
 }
 
 .aliga-auth-google-full:disabled {
@@ -1177,7 +1243,7 @@ footer {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #7d8681;
+  color: #7d90a8;
 }
 
 .aliga-auth-divider::before,
@@ -1185,7 +1251,7 @@ footer {
   content: "";
   flex: 1;
   height: 1px;
-  background: #262c29;
+  background: #212c3d;
 }
 
 .aliga-auth-tabs {
@@ -1193,28 +1259,28 @@ footer {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
   padding: 4px;
-  border-radius: 7px;
-  background: #171b19;
-  border: 1px solid #262c29;
+  border-radius: 4px;
+  background: #141b27;
+  border: 1px solid #222e40;
 }
 
 .aliga-auth-tab {
   min-height: 36px;
   border: none;
-  border-radius: 5px;
+  border-radius: 3px;
   background: transparent;
-  color: #9ba39e;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  color: #93a3b8;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .aliga-auth-tab.is-active {
-  background: #eab308;
-  color: #0b0d0c;
+  background: #b8f500;
+  color: #090c10;
 }
 
 .aliga-auth-form {
@@ -1232,71 +1298,112 @@ footer {
 .aliga-field span {
   font-size: 12px;
   font-weight: 700;
-  color: #c2cac5;
+  color: #c2d0e0;
 }
 
 .aliga-field input {
   width: 100%;
   min-height: 42px;
   padding: 0 12px;
-  border-radius: 6px;
-  border: 1px solid #2e3531;
-  background: #0d0f0e;
-  color: #f5f6f4;
+  border-radius: 4px;
+  border: 1px solid #29364a;
+  background: #0a0d12;
+  color: #f4f7fa;
   font-size: 14px;
   outline: none;
   box-sizing: border-box;
 }
 
 .aliga-field input:focus {
-  border-color: #eab308;
+  border-color: #b8f500;
+}
+
+.aliga-pass-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.aliga-pass-row input {
+  padding-right: 68px !important;
+}
+
+.aliga-pass-toggle {
+  position: absolute;
+  right: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 3px;
+  border: 1px solid #2c3a4f;
+  background: #151e2c;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.aliga-pass-toggle:hover {
+  background: #202d42;
+  color: #ffffff;
 }
 
 .aliga-auth-hint {
   margin: 0;
   font-size: 12.5px;
-  color: #9fa8a3;
+  color: #97a8be;
   line-height: 1.4;
 }
 
 .aliga-auth-alert {
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .aliga-auth-alert.is-err {
-  background: rgba(220, 38, 38, 0.14);
-  border: 1px solid rgba(220, 38, 38, 0.4);
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.42);
   color: #fecaca;
 }
 
 .aliga-auth-alert.is-ok {
-  background: rgba(22, 163, 74, 0.14);
-  border: 1px solid rgba(22, 163, 74, 0.45);
-  color: #bbf7d0;
+  background: rgba(184, 245, 0, 0.12);
+  border: 1px solid rgba(184, 245, 0, 0.45);
+  color: #ecfccb;
+}
+
+.aliga-auth-resend {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 4px;
+  border: 1px solid #35455e;
+  background: #161f2d;
+  color: #b8f500;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .aliga-auth-submit {
   width: 100%;
   min-height: 44px;
-  border-radius: 6px;
-  border: 1px solid #facc15;
-  background: #eab308;
-  color: #0b0d0c;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  border-radius: 4px;
+  border: 1px solid #d4ff4d;
+  background: #b8f500;
+  color: #090c10;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 2px 0 #a16207;
+  box-shadow: 0 3px 0 #6b9100;
 }
 
 .aliga-auth-submit:hover:not(:disabled) {
-  background: #facc15;
+  background: #cbff2b;
 }
 
 .aliga-auth-submit:disabled {
@@ -1304,11 +1411,15 @@ footer {
   cursor: wait;
 }
 
+.aliga-auth-foot-links {
+  display: flex;
+  justify-content: center;
+}
+
 .aliga-auth-link {
-  align-self: center;
   border: none;
   background: transparent;
-  color: #9fa8a3;
+  color: #97a8be;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -1316,7 +1427,7 @@ footer {
 }
 
 .aliga-auth-link:hover {
-  color: #eab308;
+  color: #b8f500;
   text-decoration: underline;
 }
 
@@ -1324,16 +1435,18 @@ footer {
   display: inline-block;
   margin-left: 5px;
   padding: 1px 5px;
-  border-radius: 3px;
-  background: #232926;
-  color: #eab308;
+  border-radius: 2px;
+  background: #202c3f;
+  color: #b8f500;
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
   vertical-align: middle;
 }
 
-/* ---------- Center-Screen Roulette Wheel Overlay ---------- */
+/* ============================================================================
+ * Center-Screen Roulette Wheel Overlay (4s FIFA Broadcast Style)
+ * ============================================================================ */
 
 .aliga-roulette-overlay {
   position: fixed;
@@ -1343,7 +1456,7 @@ footer {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(6, 8, 7, 0.84);
+  background: rgba(5, 8, 12, 0.86);
   animation: aliga-roul-in 0.2s ease-out forwards;
 }
 
@@ -1353,13 +1466,13 @@ footer {
 
 .aliga-roulette-card {
   width: min(390px, 100%);
-  border-radius: 10px;
-  border: 1px solid #313834;
-  border-top: 4px solid #eab308;
-  background: #121514;
-  color: #f5f6f4;
+  border-radius: 6px;
+  border: 1px solid #2b384c;
+  border-top: 4px solid #b8f500;
+  background: #0f151f;
+  color: #f4f7fa;
   padding: 16px 16px 18px;
-  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1369,28 +1482,28 @@ footer {
 
 .aliga-roulette-kicker {
   margin: 0 0 2px;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #eab308;
+  color: #b8f500;
 }
 
 .aliga-roulette-title {
   margin: 0;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
-  font-size: 24px;
-  font-weight: 800;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  line-height: 1.06;
+  letter-spacing: 0.03em;
+  line-height: 0.96;
 }
 
 .aliga-roulette-sub {
   margin: 3px 0 0;
   font-size: 12.5px;
-  color: #a3aca7;
+  color: #9bb0c9;
 }
 
 .aliga-roulette-stage {
@@ -1418,8 +1531,8 @@ footer {
   height: 0;
   border-left: 13px solid transparent;
   border-right: 13px solid transparent;
-  border-top: 24px solid #facc15;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.65));
+  border-top: 24px solid #b8f500;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
   z-index: 3;
   transform-origin: 50% 2px;
 }
@@ -1443,9 +1556,9 @@ footer {
 
 .aliga-odd-pill {
   padding: 7px 9px;
-  border-radius: 6px;
-  border: 1px solid #272d2a;
-  background: #171b19;
+  border-radius: 4px;
+  border: 1px solid #243041;
+  background: #141c28;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1460,10 +1573,10 @@ footer {
 }
 
 .aliga-odd-pill strong {
-  font-family: "Barlow Condensed", system-ui, sans-serif;
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1;
+  font-family: "Teko", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 0.92;
 }
 
 .aliga-odd-pill.is-pos strong {
@@ -1476,22 +1589,22 @@ footer {
 
 .aliga-odd-pill span {
   font-size: 11.5px;
-  color: #c2cac5;
+  color: #c2d0e0;
   line-height: 1.25;
 }
 
 .aliga-roulette-result {
   width: 100%;
   padding: 9px 12px;
-  border-radius: 6px;
-  background: #1a1f1d;
-  border: 1px solid #2b322e;
-  font-family: "Barlow Condensed", system-ui, sans-serif;
+  border-radius: 4px;
+  background: #161f2d;
+  border: 1px solid #2a374b;
+  font-family: "Rajdhani", system-ui, sans-serif;
   font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #d4dad6;
+  color: #d6e0ec;
 }
 
 .aliga-roulette-result.is-pos {
@@ -1516,67 +1629,149 @@ footer {
   to { opacity: 0; }
 }
 
+/* ============================================================================
+ * Mobile Ergonomics (Phones <= 767px and Narrow Phones <= 480px)
+ * ============================================================================ */
+
+@media (max-width: 767px) {
+  .app-layout-content {
+    padding-bottom: max(96px, calc(env(safe-area-inset-bottom, 0px) + 86px));
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  main button[type="button"],
+  main button[type="submit"],
+  main [role="radio"] {
+    min-height: 44px;
+  }
+
+  main h1 {
+    font-size: clamp(2.05rem, 8.2vw, 2.7rem) !important;
+    line-height: 0.96 !important;
+  }
+
+  main h2 {
+    font-size: clamp(1.35rem, 5.4vw, 1.7rem) !important;
+    line-height: 1.12 !important;
+  }
+
+  main img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .aliga-brand-tag {
+    display: none;
+  }
+
+  header button[aria-label="Abrir menu"],
+  header button[aria-label="Fechar menu"] {
+    display: none !important;
+  }
+
+  header > div > div:first-child {
+    gap: 8px !important;
+  }
+
+  header .absolute.left-1\/2,
+  header > div > div:first-child > div {
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+    translate: none !important;
+  }
+
+  header h1 {
+    font-size: 1.45rem !important;
+  }
+
+  .aliga-crest-svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .aliga-gazeta {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .aliga-gazeta-meta {
+    display: none;
+  }
+
+  .cr-overlay,
+  .aliga-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .cr-modal,
+  .aliga-modal-box {
+    width: 100% !important;
+    max-height: 88dvh !important;
+    border-radius: 10px 10px 0 0 !important;
+    border-bottom: none !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .cr-fab {
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    padding: 10px 14px 10px 11px;
+    min-height: 42px;
+  }
+}
+
 @media (max-width: 480px) {
-  .aliga-roulette-stage,
-  .aliga-roulette-canvas {
-    width: 244px;
-    height: 244px;
+  .aliga-tool-btn .aliga-tool-label {
+    display: none;
+  }
+  .aliga-tool-btn {
+    padding: 0 8px;
+    height: 32px;
   }
   .aliga-tool-btn.is-icon-only {
     width: 30px;
     height: 32px;
     padding: 0;
   }
+  .aliga-google-label-full {
+    display: none;
+  }
+  .aliga-google-label-short {
+    display: inline;
+  }
+  .aliga-google-btn {
+    padding: 0 9px;
+    height: 32px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .aliga-auth-username {
+    display: none;
+  }
+  .aliga-auth-userbtn {
+    padding: 2px;
+    height: 32px;
+  }
+  .aliga-header-tools {
+    gap: 5px;
+  }
+  .aliga-roulette-stage,
+  .aliga-roulette-canvas {
+    width: 244px;
+    height: 244px;
+  }
 }
 
-/* Password visibility toggle & resend confirmation button */
-.aliga-pass-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.aliga-pass-row input {
-  padding-right: 68px !important;
-}
-
-.aliga-pass-toggle {
-  position: absolute;
-  right: 6px;
-  height: 30px;
-  padding: 0 9px;
-  border-radius: 4px;
-  border: 1px solid #2e3531;
-  background: #181c1a;
-  color: #cbd3ce;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.aliga-pass-toggle:hover {
-  background: #242a27;
-  color: #ffffff;
-}
-
-.aliga-auth-resend {
-  width: 100%;
-  min-height: 38px;
-  border-radius: 6px;
-  border: 1px solid #3c4640;
-  background: #1a1f1d;
-  color: #eab308;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.aliga-auth-resend:hover:not(:disabled) {
-  background: #232a27;
-  border-color: #eab308;
-}
-
-.aliga-auth-foot-links {
-  display: flex;
-  justify-content: center;
+@media (prefers-reduced-motion: reduce) {
+  .aliga-fx-banner,
+  .aliga-fx-flash {
+    animation: none !important;
+  }
 }

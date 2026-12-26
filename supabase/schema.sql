@@ -105,6 +105,10 @@ create index if not exists career_leaderboard_score_idx
   on public.career_leaderboard (score desc, created_at asc);
 
 -- @@statement
+create index if not exists career_leaderboard_ovr_idx
+  on public.career_leaderboard (overall desc, score desc, created_at asc);
+
+-- @@statement
 alter table public.career_leaderboard replica identity full;
 
 -- @@statement

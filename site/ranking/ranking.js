@@ -36,8 +36,8 @@
       you: 'Você',
       statGames: 'jogos', statGoals: 'gols', statAst: 'assist.', statCS: 'SG', statGC: 'GC', statTitles: 'títulos', statAwards: 'prêmios',
       subLine: 'OVR {ovr} · {position} · {stats}',
-      newRow: 'Nova carreira no ranking: {nick} · {score} pts',
-      footNote: 'Nota = overall×20 + jogos + gols×5 + assist.×2 + gols/assist. da seleção + títulos×150 + prêmios×300. Goleiros pontuam por jogos sem sofrer gol.',
+      newRow: 'Novo craque no ranking: {nick} · OVR {ovr}',
+      footNote: 'Ranking ordenado pelo maior Overall (OVR) — o melhor OVR fica TOP 1! Em caso de empate no OVR, desempate pela Nota A Liga.',
       cardTitle: 'Ranking online',
       nickPlaceholder: 'Apelido (2 a 24 letras)',
       submit: 'Publicar no ranking',
@@ -491,6 +491,7 @@
   }
   function sortRows(rows) {
     return rows.slice().sort(function (a, b) {
+      if ((b.overall || 0) !== (a.overall || 0)) return (b.overall || 0) - (a.overall || 0);
       if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
       if ((a.created_at || '') < (b.created_at || '')) return -1;
       if ((a.created_at || '') > (b.created_at || '')) return 1;
@@ -510,17 +511,24 @@
   // ---------- queries ----------
   function fetchRows() {
     return ensureClient().then(function (client) {
-      return client.from(cfg.table).select(ROW_COLUMNS).order('score', { ascending: false }).order('created_at', { ascending: true }).limit(cfg.limit);
+      return client
+        .from(cfg.table)
+        .select(ROW_COLUMNS)
+        .order('overall', { ascending: false })
+        .order('score', { ascending: false })
+        .order('created_at', { ascending: true })
+        .limit(cfg.limit);
     }).then(function (res) {
       if (res && res.error) throw res.error;
       var rows = (res && res.data ? res.data : []).map(normalizeRow).filter(Boolean);
+      runtime.list.rows = [];
       for (var i = 0; i < rows.length; i++) addRow(rows[i]);
       return runtime.list.rows.slice();
     });
   }
-  function fetchRank(score) {
+  function fetchRank(overall) {
     return ensureClient().then(function (client) {
-      return client.from(cfg.table).select('id', { count: 'exact', head: true }).gt('score', score);
+      return client.from(cfg.table).select('id', { count: 'exact', head: true }).gt('overall', overall);
     }).then(function (res) {
       if (res && res.error) throw res.error;
       var count = (res && res.count) ? res.count : 0;
@@ -555,7 +563,7 @@
       if (!existed) {
         addRow(row);
         if (runtime.modalOpen) {
-          showToast(tFmt('newRow', { nick: row.nickname || '-', score: row.score }));
+          showToast(tFmt('newRow', { nick: row.nickname || '-', ovr: row.overall || 0, score: row.score }));
           renderList();
         }
       }
@@ -605,7 +613,11 @@
   function rankFor(row) {
     if (!row) return 0;
     var count = 0;
-    for (var i = 0; i < runtime.list.rows.length; i++) if ((runtime.list.rows[i].score || 0) > (row.score || 0)) count++;
+    for (var i = 0; i < runtime.list.rows.length; i++) {
+      var r = runtime.list.rows[i];
+      if ((r.overall || 0) > (row.overall || 0)) count++;
+      else if ((r.overall || 0) === (row.overall || 0) && (r.score || 0) > (row.score || 0)) count++;
+    }
     return count + 1;
   }
 
@@ -743,11 +755,28 @@
       wrap.appendChild(renderStateDiv([t('emptyTitle') || '', t('emptyText') || '']));
       return;
     }
+    // FIFA TOP 1 Highest OVR Showcase Card
+    var top1 = runtime.list.rows[0];
+    if (top1) {
+      var hero = el('div', 'cr-fifa-top1');
+      var tierCls = (top1.overall >= 90) ? 'is-icon' : (top1.overall >= 82 ? 'is-gold' : 'is-silver');
+      hero.innerHTML =
+        '<div class="cr-fifa-shield ' + tierCls + '">' +
+          '<span class="cr-fifa-ovr">' + String(top1.overall || 0) + '</span>' +
+          '<span class="cr-fifa-pos">' + String(positionLabel(top1.position) || 'PRO') + '</span>' +
+        '</div>' +
+        '<div class="cr-fifa-top1-info">' +
+          '<div class="cr-fifa-top1-tag">👑 TOP 1 · MAIOR OVR DA LIGA</div>' +
+          '<div class="cr-fifa-top1-name">' + flagEmoji(top1.country_code) + ' ' + String(top1.nickname || 'Lenda').replace(/</g, '&lt;') + '</div>' +
+          '<div class="cr-fifa-top1-stats">' + (top1.titles || 0) + ' títulos · ' + (top1.role === 'goalkeeper' ? (top1.clean_sheets || 0) + ' SG' : (top1.goals || 0) + ' gols') + ' · Nota ' + (top1.score || 0) + '</div>' +
+        '</div>';
+      wrap.appendChild(hero);
+    }
     var ul = el('ul', 'cr-list');
     for (var i = 0; i < runtime.list.rows.length; i++) {
       var row = runtime.list.rows[i];
       var isMe = !!(row.career_key && row.career_key === myCareerKey());
-      renderRow(ul, row, rankFor(row), isMe);
+      renderRow(ul, row, i + 1, isMe);
     }
     wrap.appendChild(ul);
   }
@@ -755,9 +784,8 @@
     var li = el('li', 'cr-row');
     li.setAttribute('data-rank', String(rank));
     if (isMe) li.className += ' cr-row-me';
-    if (rank === 1 || rank === 2 || rank === 3) li.setAttribute('data-rank', String(rank));
     var rankBox = el('div', 'cr-rank');
-    rankBox.textContent = String(rank);
+    rankBox.textContent = rank === 1 ? '👑' : String(rank);
     li.appendChild(rankBox);
     var who = el('div', 'cr-who');
     var nickRow = el('div', 'cr-nick');
@@ -772,7 +800,7 @@
     nickRow.appendChild(posChip);
     if (isMe) {
       var meChip = el('span', 'cr-chip cr-chip-me');
-      meChip.textContent = t('you') || 'You';
+      meChip.textContent = t('you') || 'Você';
       nickRow.appendChild(meChip);
     }
     who.appendChild(nickRow);
@@ -783,14 +811,16 @@
     else { parts.push(row.goals + ' ' + s.statGoals); parts.push(row.assists + ' ' + s.statAst); }
     if (row.titles) parts.push(row.titles + ' ' + s.statTitles);
     if (row.awards) parts.push(row.awards + ' ' + s.statAwards);
+    parts.push('Nota ' + (row.score || 0));
     meta.textContent = parts.join(' · ');
     who.appendChild(meta);
-    var scoreBox = el('div', 'cr-score');
+    var ovrTier = (row.overall >= 90) ? 'is-icon' : (row.overall >= 82 ? 'is-gold' : (row.overall >= 75 ? 'is-silver' : 'is-bronze'));
+    var scoreBox = el('div', 'cr-score cr-ovr-badge ' + ovrTier);
     var b = el('b');
-    b.textContent = String(row.score);
+    b.textContent = String(row.overall || 0);
     scoreBox.appendChild(b);
     var small = el('small');
-    small.textContent = 'pts';
+    small.textContent = 'OVR';
     scoreBox.appendChild(small);
     li.appendChild(who);
     li.appendChild(scoreBox);
@@ -963,25 +993,31 @@
   }
   function showAlready(card, row) {
     var subs = loadSubs();
-    subs[row.careerKey] = row;
+    var ck = row.career_key || row.careerKey;
+    if (ck) subs[ck] = row;
     saveSubs(subs);
     var state = card.querySelector('.cr-card-state');
     if (!state) return;
-    state.innerHTML = '<div class="cr-rankpill"><b>' + rankFor(row) + '</b> ' + (t('already') || 'already published') + '</div>' +
+    state.innerHTML = '<div class="cr-rankpill"><b>#' + rankFor(row) + '</b> OVR ' + (row.overall || 0) + ' · ' + (t('already') || 'já publicada') + '</div>' +
       '<p class="cr-card-msg">' + (t('alreadyMsg') || 'Esta carreira já consta no ranking.') + '</p>' +
       '<button type="button" class="cr-btn">' + (t('viewRanking') || 'Ver ranking') + '</button>';
+    var vb = state.querySelector('.cr-btn');
+    if (vb) vb.addEventListener('click', openModal);
   }
   function showPublished(card, row) {
     var subs = loadSubs();
-    subs[row.careerKey] = row;
+    var ck = row.career_key || row.careerKey;
+    if (ck) subs[ck] = row;
     saveSubs(subs);
     var rank = rankFor(row);
     var state = card.querySelector('.cr-card-state');
     if (!state) return;
     state.innerHTML =
-      '<div class="cr-rankpill"><b>' + rank + '</b> ' + (t('you') || 'You') + ' ' + youRankText(rank) + '</div>' +
-      '<p class="cr-card-msg">' + (t('pubMsg') || 'Career published!') + '</p>' +
+      '<div class="cr-rankpill"><b>#' + rank + '</b> OVR ' + (row.overall || 0) + ' · ' + (t('you') || 'Você') + '</div>' +
+      '<p class="cr-card-msg">' + (t('pubMsg') || 'Carreira publicada!') + '</p>' +
       '<button type="button" class="cr-btn">' + (t('viewRanking') || 'Ver ranking') + '</button>';
+    var vb = state.querySelector('.cr-btn');
+    if (vb) vb.addEventListener('click', openModal);
   }
 
   // ---------- init e observers ----------
