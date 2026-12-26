@@ -270,16 +270,17 @@
     }
 
     var startAngle = Math.random() * Math.PI * 2;
-    var extraTurns = (5 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+    var extraTurns = (8 + Math.floor(Math.random() * 2)) * Math.PI * 2;
     var baseFinal = -Math.PI / 2 - targetLocal;
     // Normalize baseFinal to be greater than startAngle + extraTurns
     var delta = ((baseFinal - startAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
     var totalDelta = extraTurns + delta;
 
-    var duration = prefersReducedMotion() ? 450 : 2550;
-    var holdMs = prefersReducedMotion() ? 650 : 980;
+    var duration = prefersReducedMotion() ? 500 : 4000;
+    var holdMs = prefersReducedMotion() ? 650 : 1150;
     var startTime = performance.now();
     var lastPeg = -1;
+    var suspenseShown = false;
 
     function finishSpin() {
       drawWheel(canvas, startAngle + totalDelta, posFraction, posProb, negProb, outcome);
@@ -311,9 +312,14 @@
 
     function frame(now) {
       var t = Math.min(1, (now - startTime) / duration);
-      // Smooth quartic ease-out for thrilling slow-down near the end
-      var eased = 1 - Math.pow(1 - t, 4);
+      // Smooth 4-second deceleration for dramatic final-second suspense
+      var eased = 1 - Math.pow(1 - t, 3.8);
       var currentAngle = startAngle + totalDelta * eased;
+
+      if (!suspenseShown && t > 0.68 && t < 1) {
+        suspenseShown = true;
+        resultEl.textContent = 'Quase parando...';
+      }
 
       var pegIndex = Math.floor((currentAngle / (Math.PI * 2)) * 24);
       if (pegIndex !== lastPeg && t < 0.995) {
