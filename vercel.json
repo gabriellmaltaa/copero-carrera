@@ -10,6 +10,6 @@
   },
   "rewrites": [
     { "source": "/juegos/:path*", "destination": "/index.html" },
-    { "source": "/:path*", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|career-simulator/|fonts/|media/|ranking/|.*\\..*).*)", "destination": "/index.html" }
   ]
 }
