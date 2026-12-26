@@ -1,8 +1,8 @@
 {
   "_comment": "Configuração pública do ranking online. Preenchida por `npm run db:provision` (ou manualmente com a URL do projeto e a chave anon/publishable). A chave anon é pública por design; a segurança vem das políticas RLS em supabase/schema.sql.",
-  "url": "",
-  "anonKey": "",
+  "url": "https://fijcdfigckqmuftngoid.supabase.co",
+  "anonKey": "sb_publishable_c1HEzIsuqkpggMXlQbYGZQ_SUKa4y9e",
   "table": "career_leaderboard",
   "limit": 50,
-  "enabled": false
+  "enabled": true
 }
