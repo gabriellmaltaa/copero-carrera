@@ -20,7 +20,7 @@
   var STR = {
     pt: {
       fab: 'Ranking',
-      modalTitle: 'Ranking da carreira',
+      modalTitle: 'Ranking · A Liga',
       eyebrowLive: 'Ao vivo',
       eyebrowWait: 'Conectando',
       eyebrowOff: 'Ranking online',
