@@ -120,11 +120,15 @@
   function ensureMount() {
     var slot = getHeaderSlot();
     if (!slot) return null;
+    var tools = slot.querySelector('.aliga-header-tools');
+    var container = tools || slot;
     var mount = slot.querySelector('.aliga-auth-root');
     if (!mount) {
       mount = document.createElement('div');
       mount.className = 'aliga-auth-root';
-      slot.appendChild(mount);
+      container.appendChild(mount);
+    } else if (tools && mount.parentElement !== tools) {
+      tools.appendChild(mount);
     }
     state.mountEl = mount;
     return mount;
@@ -291,8 +295,13 @@
     // Re-attach if React re-renders the header
     var observer = new MutationObserver(function () {
       var slot = getHeaderSlot();
-      if (slot && !slot.querySelector('.aliga-auth-root')) {
+      if (!slot) return;
+      var root = slot.querySelector('.aliga-auth-root');
+      var tools = slot.querySelector('.aliga-header-tools');
+      if (!root) {
         render();
+      } else if (tools && root.parentElement !== tools) {
+        tools.appendChild(root);
       }
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });

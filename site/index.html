@@ -33,38 +33,37 @@
     <link rel="stylesheet" href="/fonts/akt/wght.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&display=swap">
     <link rel="stylesheet" href="/fonts/google.css">
 
     <style>
-      :root { --copero-boot-bg: hsl(38 12% 94.5%); --copero-boot-fg: hsl(28 6% 10%); }
-      :root.dark { --copero-boot-bg: hsl(240 10% 4%); --copero-boot-fg: hsl(0 0% 98%); }
+      :root { --copero-boot-bg: #0d0f0e; --copero-boot-fg: #f5f6f4; }
+      :root.dark { --copero-boot-bg: #0d0f0e; --copero-boot-fg: #f5f6f4; }
       html[data-app-booting], html[data-app-booting] body { background: var(--copero-boot-bg); }
       html[data-app-booting] body { overflow: hidden; }
       html[data-app-booting] #root { visibility: hidden; }
       html[data-app-revealing] #root { visibility: visible; }
       #copero-app-loader {
         position: fixed; inset: 0; z-index: 2147483647; overflow: hidden;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
         background: var(--copero-boot-bg); color: var(--copero-boot-fg);
       }
-      .copero-boot-brand { display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; animation: copero-boot-enter 160ms ease-out 250ms forwards; }
-      .copero-boot-spinner { position: relative; display: flex; width: 80px; height: 80px; align-items: center; justify-content: center; }
+      .copero-boot-brand { display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; animation: copero-boot-enter 160ms ease-out 200ms forwards; }
+      .copero-boot-spinner { position: relative; display: flex; width: 84px; height: 84px; align-items: center; justify-content: center; }
       .copero-boot-ring {
-        position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2;
+        position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #eab308; stroke-width: 2.2;
       }
-      .copero-boot-track { opacity: .1; }
-      .copero-boot-progress { opacity: .8; stroke-dasharray: 24 76; stroke-linecap: round; animation: copero-boot-trace 1.4s linear infinite; }
-      .copero-boot-mark { display: flex; align-items: center; justify-content: center; color: var(--copero-boot-fg); }
-      .copero-boot-mark svg { width: 44px; height: 44px; }
-      .copero-boot-wordmark { display: block; width: 128px; height: 32px; }
+      .copero-boot-track { opacity: .16; }
+      .copero-boot-progress { opacity: .95; stroke-dasharray: 24 76; stroke-linecap: round; animation: copero-boot-trace 1.3s linear infinite; }
+      .copero-boot-mark { display: flex; align-items: center; justify-content: center; color: #eab308; }
+      .copero-boot-mark svg { width: 42px; height: 42px; }
       .copero-boot-error { display: none; max-width: 280px; align-items: center; gap: 12px; text-align: center; font: 14px/1.5 system-ui, sans-serif; }
-      .copero-boot-error button { border: 1px solid currentColor; border-radius: 8px; padding: 8px 16px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+      .copero-boot-error button { border: 1px solid #eab308; border-radius: 6px; padding: 8px 16px; background: #eab308; color: #0b0d0c; font: 700 14px system-ui, sans-serif; cursor: pointer; }
       html[data-app-boot-error] .copero-boot-error { display: flex; flex-direction: column; }
       html[data-app-boot-error] .copero-boot-progress { animation: none; }
       html[data-app-boot-error] .copero-boot-brand { animation: none; opacity: 1; }
       @keyframes copero-boot-enter { to { opacity: 1; } }
       @keyframes copero-boot-trace { to { stroke-dashoffset: -100; } }
-      @media (min-width: 768px) { .copero-boot-spinner { width: 96px; height: 96px; } .copero-boot-mark svg { width: 48px; height: 48px; } }
       @media (prefers-reduced-motion: reduce) { .copero-boot-progress { animation: none; } .copero-boot-brand { animation-duration: 1ms; } }
       html { overflow-y: scroll; }
       body {
@@ -72,50 +71,20 @@
         font-family: "Akt Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         font-optical-sizing: auto;
       }
-
-      .copero-horizontal-ad,
-      .copero-horizontal-ad-frame {
-        display: block;
-        width: 320px;
-        height: 50px;
-      }
-
-      @media (min-width: 500px) {
-        .copero-horizontal-ad,
-        .copero-horizontal-ad-frame {
-          width: 468px;
-          height: 60px;
-        }
-      }
-
-      @media (min-width: 800px) {
-        .copero-horizontal-ad,
-        .copero-horizontal-ad-frame {
-          width: 728px;
-          height: 90px;
-        }
-      }
-
     </style>
 
     <script>
       (function () {
         var root = document.documentElement;
-        var forced = root.dataset.forcedTheme;
-        var theme = forced === 'light' || forced === 'dark' ? forced : 'dark';
-        try {
-          if (forced !== 'light' && forced !== 'dark') {
-            var stored = localStorage.getItem('theme');
-            var preference = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'dark';
-            theme = preference === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : preference;
-          }
-        } catch (_) {}
-        root.classList.remove('light', 'dark');
-        root.classList.add(theme);
-        root.style.colorScheme = theme;
-        document.querySelector('meta[name="color-scheme"]').setAttribute('content', theme);
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#18181b' : '#ffffff');
-        document.querySelector('link[data-theme-favicon]').setAttribute('href', '/favicon-' + theme + '.svg');
+        root.classList.remove('light');
+        root.classList.add('dark');
+        root.style.colorScheme = 'dark';
+        var mc = document.querySelector('meta[name="color-scheme"]');
+        if (mc) mc.setAttribute('content', 'dark');
+        var mt = document.querySelector('meta[name="theme-color"]');
+        if (mt) mt.setAttribute('content', '#0d0f0e');
+        var mf = document.querySelector('link[data-theme-favicon]');
+        if (mf) mf.setAttribute('href', '/favicon-dark.svg');
       })();
     </script>
 
@@ -127,17 +96,19 @@
     <link rel="stylesheet" crossorigin href="/assets/index-D_wJS98q.css" data-copero-app-style>
     <link rel="stylesheet" href="/ranking/ranking.css">
     <link rel="stylesheet" href="/aliga-theme.css">
+    <script src="/aliga-fx.js" defer></script>
     <script src="/ranking/ranking.js" defer></script>
     <script src="/aliga-auth.js" defer></script>
+    <script src="/aliga-features.js" defer></script>
   </head>
   <body>
     <div id="copero-app-loader" role="status" aria-label="Carregando A Liga">
       <div class="copero-boot-brand" aria-hidden="true">
         <div class="copero-boot-spinner">
-          <svg class="copero-boot-ring" viewBox="0 0 96 96"><rect class="copero-boot-track" x="2" y="2" width="92" height="92" rx="20"/><rect class="copero-boot-progress" x="2" y="2" width="92" height="92" rx="20" pathLength="100"/></svg>
-          <span class="copero-boot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg></span>
+          <svg class="copero-boot-ring" viewBox="0 0 96 96"><rect class="copero-boot-track" x="2" y="2" width="92" height="92" rx="14"/><rect class="copero-boot-progress" x="2" y="2" width="92" height="92" rx="14" pathLength="100"/></svg>
+          <span class="copero-boot-mark"><svg viewBox="0 0 64 64" fill="none"><path d="M10 8h44v24c0 13.8-9.5 23.2-22 27.6C19.5 55.2 10 45.8 10 32V8z" fill="#161918" stroke="#EAB308" stroke-width="4"/><path d="M32 19L40.5 43h-5.4l-1.6-5h-7l-1.6 5H19.5L28 19h4zm-2.1 14.3h4.2L32 26.5l-2.1 6.8z" fill="#EAB308"/></svg></span>
         </div>
-        <span style="font-size:28px;font-weight:700;letter-spacing:-0.03em;line-height:1">A Liga</span>
+        <span style="font-family:'Barlow Condensed',system-ui,sans-serif;font-size:32px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;line-height:1">A LIGA</span>
       </div>
       <div class="copero-boot-error"><span>Não foi possível carregar a página.</span><button type="button" onclick="window.location.reload()">Tentar novamente</button></div>
     </div>
