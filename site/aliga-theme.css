@@ -1036,6 +1036,7 @@ footer {
     position: static !important;
     left: auto !important;
     transform: none !important;
+    translate: none !important;
   }
 
   header h1 {
