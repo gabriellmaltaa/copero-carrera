@@ -2491,6 +2491,11 @@ footer {
 }
 
 @media (max-width: 520px) {
+  main button[class*="bg-primary"] {
+    font-size: 14px !important;
+    letter-spacing: 0.04em !important;
+    padding-inline: 10px !important;
+  }
   .aliga-tool-btn .aliga-tool-label {
     display: none;
   }
