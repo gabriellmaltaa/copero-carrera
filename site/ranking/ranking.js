@@ -973,11 +973,16 @@
   }
 
   function injectCard(summaryEl) {
-    if (!summaryEl || summaryEl.__crCard || summaryEl.__crCardLoading) return;
+    if (!summaryEl || summaryEl.__crCardLoading) return;
+    if (summaryEl.__crCard && summaryEl.__crCard.isConnected) return;
+    if (summaryEl.__crCard && !summaryEl.__crCard.isConnected) {
+      delete summaryEl.__crCard;
+    }
     summaryEl.__crCardLoading = true;
     loadConfig().then(function (c) {
       summaryEl.__crCardLoading = false;
-      if (!c || !c.enabled || summaryEl.__crCard) return;
+      if (!c || !c.enabled) return;
+      if (summaryEl.__crCard && summaryEl.__crCard.isConnected) return;
       if (summaryEl.getAttribute('data-career-phase') !== 'summary') return;
       var career = extractCareer(summaryEl);
       if ((!career || !career.overall) && latestGameState) {
@@ -986,9 +991,12 @@
       if (!career || !career.overall) return;
       var card = buildCard(career);
       summaryEl.__crCard = card;
-      var anchor = findReplayAnchor(summaryEl);
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
-      else summaryEl.appendChild(card);
+      var cardPanel = summaryEl.querySelector('.aliga-card-panel');
+      if (cardPanel && cardPanel.parentNode === summaryEl) {
+        summaryEl.insertBefore(card, cardPanel);
+      } else {
+        summaryEl.appendChild(card);
+      }
     }).catch(function () {
       summaryEl.__crCardLoading = false;
     });

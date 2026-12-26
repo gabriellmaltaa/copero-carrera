@@ -2314,13 +2314,21 @@ footer {
     padding: 6px 11px;
   }
 
+  .aliga-card-panel-body {
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
   .aliga-card-canvas {
     width: min(256px, 74vw);
   }
 
   .aliga-card-actions {
     width: 100%;
+    flex: 0 0 auto;
     min-width: 0;
+    text-align: center;
   }
 
   /* Native Mobile Bottom Sheets with drag-pill handle & iOS drawer curve */
