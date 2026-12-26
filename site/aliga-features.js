@@ -201,7 +201,18 @@
       .replace(/"/g, '&quot;');
   }
 
-  /* ---------- Header Controls (Sound + Desafios) ---------- */
+  var SVG_ICONS = {
+    soundOn: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    soundOff: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
+    roulette: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M5.64 5.64l4.6 4.6M13.76 13.76l4.6 4.6"/></svg>',
+    trophy: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+    target: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+    card: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 11.5h5M12 9v5"/></svg>',
+    lock: '<svg class="aliga-ui-svg is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    download: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>'
+  };
+
+  /* ---------- Header Controls (Sound + Roulette + Ranking + Desafios) ---------- */
   function getHeaderRightSlot() {
     var header = document.querySelector('header');
     if (!header) return null;
@@ -251,7 +262,7 @@
       rankingBtn.title = 'Ranking Online (Top OVR)';
       rankingBtn.setAttribute('aria-label', 'Ranking Online');
       rankingBtn.innerHTML =
-        '<span class="aliga-ranking-ico" aria-hidden="true">🏆</span>' +
+        '<span class="aliga-ranking-ico" aria-hidden="true">' + SVG_ICONS.trophy + '</span>' +
         '<span class="aliga-ranking-dot" aria-hidden="true"></span>' +
         '<span class="aliga-tool-label">Ranking</span>';
       rankingBtn.addEventListener('click', function () {
@@ -286,7 +297,8 @@
       var mKey = muted ? '1' : '0';
       if (soundBtn.dataset.muted !== mKey) {
         soundBtn.dataset.muted = mKey;
-        soundBtn.textContent = muted ? '🔇' : '🔊';
+        soundBtn.innerHTML = muted ? SVG_ICONS.soundOff : SVG_ICONS.soundOn;
+        soundBtn.classList.toggle('is-muted', muted);
         soundBtn.title = muted ? 'Ativar som de estádio' : 'Silenciar som';
         soundBtn.setAttribute('aria-label', soundBtn.title);
       }
@@ -297,7 +309,7 @@
       var rKey = rouletteOn ? '1' : '0';
       if (rouletteBtn.dataset.on !== rKey) {
         rouletteBtn.dataset.on = rKey;
-        rouletteBtn.textContent = '🎡';
+        rouletteBtn.innerHTML = SVG_ICONS.roulette;
         rouletteBtn.classList.toggle('is-active', rouletteOn);
         rouletteBtn.title = rouletteOn ? 'Modo Roleta: ATIVADO (clique para desativar)' : 'Modo Roleta: DESATIVADO (clique para ativar)';
         rouletteBtn.setAttribute('aria-label', rouletteBtn.title);
@@ -310,7 +322,7 @@
       if (missionBtn.dataset.count !== cKey) {
         missionBtn.dataset.count = cKey;
         missionBtn.innerHTML =
-          '<span aria-hidden="true">🎯</span>' +
+          '<span class="aliga-mission-ico" aria-hidden="true">' + SVG_ICONS.target + '</span>' +
           '<span class="aliga-tool-label">Desafios</span>' +
           '<span class="aliga-badge-count">' + cKey + '</span>';
       }
@@ -505,7 +517,7 @@
       '<span class="aliga-gazeta-tag ' + h.tagClass + '">' + escapeHtml(h.tag) + '</span>' +
       '<p class="aliga-gazeta-text">' + escapeHtml(h.text) + '</p>' +
       '<span class="aliga-gazeta-meta">' + escapeHtml(h.meta) + '</span>' +
-      '<button type="button" class="aliga-gazeta-cardbtn" aria-label="Abrir Carta A Liga">🃏 Carta</button>';
+      '<button type="button" class="aliga-gazeta-cardbtn" aria-label="Abrir Carta A Liga">' + SVG_ICONS.card + '<span>Carta</span></button>';
     var cardBtn = bar.querySelector('.aliga-gazeta-cardbtn');
     if (cardBtn) cardBtn.addEventListener('click', openLiveCardModal);
   }
@@ -1462,7 +1474,7 @@
         '<button type="button" class="aliga-skin-btn is-prestige' + (isAct ? ' is-active' : '') + (isOpen ? '' : ' is-locked') + '"' +
         ' data-skin="' + sk.id + '"' + (isOpen ? '' : ' disabled') +
         ' title="' + escapeHtml(sk.label + ' — ' + sk.req) + '">' +
-          '<span aria-hidden="true">' + (isOpen ? sk.icon : '🔒') + '</span>' +
+          '<span class="aliga-skin-ico" aria-hidden="true">' + (isOpen ? sk.icon : SVG_ICONS.lock) + '</span>' +
           '<span>' + escapeHtml(sk.label) + '</span>' +
           '<small class="aliga-skin-req">' + escapeHtml(isOpen ? 'DESBLOQUEADO' : sk.req) + '</small>' +
         '</button>'
@@ -1490,9 +1502,9 @@
         '</div>' +
       '</div>' +
       earnedBanner +
-      '<div class="aliga-skin-group-label">★ Cards Raros &amp; Ultra Lendários (desbloqueados por mérito)</div>' +
+      '<div class="aliga-skin-group-label">Cards Raros &amp; Ultra Lendários · Desbloqueados por mérito</div>' +
       '<div class="aliga-skin-bar" role="radiogroup" aria-label="Cards Lendários">' + prestigeBtns + '</div>' +
-      '<div class="aliga-skin-group-label">Estilos Clássicos A Liga</div>' +
+      '<div class="aliga-skin-group-label">Estilos Clássicos · A Liga</div>' +
       '<div class="aliga-skin-bar" role="radiogroup" aria-label="Estilos Clássicos">' + classicBtns + '</div>' +
       '<div class="aliga-card-panel-body">' +
         '<div class="aliga-card-3d-stage">' +
@@ -1503,7 +1515,7 @@
         '</div>' +
         '<div class="aliga-card-actions">' +
           '<p class="aliga-card-copy">' + copyText + '</p>' +
-          '<button type="button" class="aliga-card-btn">⬇ Baixar Minha Carta (PNG)</button>' +
+          '<button type="button" class="aliga-card-btn"><span>Baixar Minha Carta (PNG)</span><span class="aliga-btn-orb" aria-hidden="true">' + SVG_ICONS.download + '</span></button>' +
         '</div>' +
       '</div>'
     );

@@ -627,6 +627,8 @@
   var escHandler = null;
   var toastTimer = null;
 
+  var CROWN_SVG = '<svg class="cr-crown-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18v2H3v-2zm0-2L1.5 7l5.5 4 5-6 5 6 5.5-4L21 16H3z"/></svg>';
+
   function modalSkeleton() {
     if (modalOverlay) return modalOverlay;
     var overlay = document.createElement('div');
@@ -639,10 +641,10 @@
     modal.setAttribute('tabindex', '-1');
     modal.innerHTML =
       '<div class="cr-head">' +
-      '<button type="button" class="cr-iconbtn">' + CLOSE_SVG + '</button>' +
-      '<div><p class="cr-eyebrow"><span class="cr-livedot"></span> Ao vivo</p>' +
+      '<div class="cr-head-copy"><p class="cr-eyebrow"><span class="cr-livedot"></span> Ao vivo</p>' +
       '<h2 class="cr-title">' + (t('modalTitle') || '') + '</h2>' +
       '<div class="cr-sub">0 carreiras publicadas · atualiza em tempo real</div></div>' +
+      '<button type="button" class="cr-iconbtn">' + CLOSE_SVG + '</button>' +
       '</div>' +
       '<div class="cr-body"><div class="cr-listwrap"><ul class="cr-list"></ul></div><div class="cr-toast" hidden></div></div>' +
       '<div class="cr-foot"><div class="cr-footnote">' + (t('footNote') || '') + '</div></div>';
@@ -755,7 +757,7 @@
       wrap.appendChild(renderStateDiv([t('emptyTitle') || '', t('emptyText') || '']));
       return;
     }
-    // FIFA TOP 1 Highest OVR Showcase Card
+    // TOP 1 Highest OVR Showcase Card
     var top1 = runtime.list.rows[0];
     if (top1) {
       var hero = el('div', 'cr-fifa-top1');
@@ -766,7 +768,7 @@
           '<span class="cr-fifa-pos">' + String(positionLabel(top1.position) || 'PRO') + '</span>' +
         '</div>' +
         '<div class="cr-fifa-top1-info">' +
-          '<div class="cr-fifa-top1-tag">👑 TOP 1 · MAIOR OVR DA LIGA</div>' +
+          '<div class="cr-fifa-top1-tag">' + CROWN_SVG + '<span>TOP 1 · MAIOR OVR DA LIGA</span></div>' +
           '<div class="cr-fifa-top1-name">' + flagEmoji(top1.country_code) + ' ' + String(top1.nickname || 'Lenda').replace(/</g, '&lt;') + '</div>' +
           '<div class="cr-fifa-top1-stats">' + (top1.titles || 0) + ' títulos · ' + (top1.role === 'goalkeeper' ? (top1.clean_sheets || 0) + ' SG' : (top1.goals || 0) + ' gols') + ' · Nota ' + (top1.score || 0) + '</div>' +
         '</div>';
@@ -785,7 +787,8 @@
     li.setAttribute('data-rank', String(rank));
     if (isMe) li.className += ' cr-row-me';
     var rankBox = el('div', 'cr-rank');
-    rankBox.textContent = rank === 1 ? '👑' : String(rank);
+    if (rank === 1) rankBox.innerHTML = CROWN_SVG;
+    else rankBox.textContent = String(rank);
     li.appendChild(rankBox);
     var who = el('div', 'cr-who');
     var nickRow = el('div', 'cr-nick');

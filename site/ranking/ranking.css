@@ -105,7 +105,18 @@ html.cr-lock body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px 8px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.cr-head-copy {
+  min-width: 0;
+  flex: 1;
+}
+.cr-crown-svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
 }
 .cr-eyebrow {
   display: inline-flex;
@@ -146,25 +157,27 @@ html.cr-lock body {
   color: #fafafa;
 }
 .cr-iconbtn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(255, 255, 255, 0.05);
   color: #d4d4d8;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
   -webkit-tap-highlight-color: transparent;
 }
-.cr-iconbtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .cr-iconbtn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    color: #fff;
+  }
 }
 .cr-iconbtn:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 .cr-iconbtn svg {
   width: 16px;
@@ -175,14 +188,14 @@ html.cr-lock body {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 10px;
-  padding: 0 20px 10px;
+  padding: 5px 0 0;
   font-size: 12px;
-  font-weight: 600;
-  color: #a1a1aa;
+  font-weight: 500;
+  color: #94a3b8;
 }
 .cr-sub b {
   color: #fafafa;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .cr-body {
