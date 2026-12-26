@@ -1021,12 +1021,18 @@ footer {
     display: none;
   }
 
-  /* Keep brand aligned left beside hamburger on mobile so it never collides with right tools */
+  /* Single-tab game: hide unused mobile hamburger so A LIGA sits cleanly on the left */
+  header button[aria-label="Abrir menu"],
+  header button[aria-label="Fechar menu"] {
+    display: none !important;
+  }
+
   header > div > div:first-child {
     gap: 8px !important;
   }
 
-  header .absolute.left-1\/2 {
+  header .absolute.left-1\/2,
+  header > div > div:first-child > div {
     position: static !important;
     left: auto !important;
     transform: none !important;

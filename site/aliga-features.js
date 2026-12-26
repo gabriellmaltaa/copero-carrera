@@ -901,12 +901,29 @@
     });
   }
 
+  function cleanupStaleCard() {
+    if (document.querySelector('[data-career-phase="summary"]')) return;
+    var panels = document.querySelectorAll('.aliga-card-panel');
+    for (var i = 0; i < panels.length; i++) {
+      var p = panels[i].parentElement;
+      if (p) {
+        delete p.__aligaCardInjected;
+        delete p.__aligaCardPending;
+      }
+      if (panels[i].parentNode) panels[i].parentNode.removeChild(panels[i]);
+    }
+  }
+
   function scanDOM() {
     ensureHeaderTools();
     var summary = document.querySelector('[data-career-phase="summary"]');
-    if (summary && !summary.__aligaCardInjected && !summary.__aligaCardPending) {
-      summary.__aligaCardPending = true;
-      setTimeout(function () { injectALigaCard(summary); }, 250);
+    if (summary) {
+      if (!summary.__aligaCardInjected && !summary.__aligaCardPending) {
+        summary.__aligaCardPending = true;
+        setTimeout(function () { injectALigaCard(summary); }, 250);
+      }
+    } else {
+      cleanupStaleCard();
     }
     if (latestDetail && latestDetail.state && latestDetail.state.phase === 'career') {
       syncGazeta(latestDetail.state, latestDetail.catalog);
