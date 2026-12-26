@@ -331,6 +331,19 @@
     if (ev.key === 'Escape' && modalEl && !modalEl.hidden) closeMissionsModal();
   });
 
+  function getTotalGames(state) {
+    var t = (state && state.totals) || {};
+    if (typeof t.appearances === 'number' && t.appearances > 0) return t.appearances;
+    if (typeof t.games === 'number' && t.games > 0) return t.games;
+    var seasons = (state && Array.isArray(state.seasons)) ? state.seasons : [];
+    var sum = 0;
+    for (var i = 0; i < seasons.length; i++) {
+      var st = seasons[i] && seasons[i].stats;
+      if (st) sum += (st.appearances || st.games || 0);
+    }
+    return sum;
+  }
+
   /* ---------- Gazeta da Liga (Dynamic Football News Ticker) ---------- */
   function buildHeadline(state, catalog) {
     var p = state.player || {};
@@ -339,6 +352,7 @@
     var age = p.age || 17;
     var club = getClubName(state, catalog);
     var totals = state.totals || {};
+    var totalGames = getTotalGames(state);
     var trophies = countTrophies(state);
     var awards = countAwards(state);
     var seasons = state.seasons || [];
@@ -370,7 +384,7 @@
         tag: 'URGENTE',
         tagClass: 'is-urgent',
         text: 'Imprensa internacional coloca ' + name + ' (OVR ' + ovr + ') entre os maiores craques do planeta.',
-        meta: (totals.goals || 0) + ' GOLS · ' + (totals.games || 0) + ' JOGOS'
+        meta: (totals.goals || 0) + ' GOLS · ' + totalGames + ' JOGOS'
       };
     }
 
@@ -405,7 +419,7 @@
       return {
         tag: 'VETERANO',
         tagClass: '',
-        text: 'Experiência em campo: ' + name + ' soma ' + (totals.games || 0) + ' jogos e ' + trophies + ' título(s) na reta final da carreira.',
+        text: 'Experiência em campo: ' + name + ' soma ' + totalGames + ' jogos e ' + trophies + ' título(s) na reta final da carreira.',
         meta: 'OVR ' + ovr + ' · ' + age + ' ANOS'
       };
     }
@@ -413,7 +427,7 @@
     return {
       tag: 'GAZETA A LIGA',
       tagClass: '',
-      text: name + (club ? ' defende o ' + club : ' segue firme na temporada') + ' — ' + (totals.games || 0) + ' jogos e ' + (isGKState(state) ? (totals.cleanSheets || 0) + ' jogos sem sofrer gol' : (totals.goals || 0) + ' gols') + '.',
+      text: name + (club ? ' defende o ' + club : ' segue firme na temporada') + ' — ' + totalGames + ' jogos e ' + (isGKState(state) ? (totals.cleanSheets || 0) + ' jogos sem sofrer gol' : (totals.goals || 0) + ' gols') + '.',
       meta: 'OVR ' + ovr + ' · ' + age + ' ANOS'
     };
   }
@@ -744,12 +758,68 @@
     c.fillText('A LIGA · SIMULADOR DE CARREIRA · COPERO-CARRERA.VERCEL.APP', W / 2, H - 50);
   }
 
+  function buildCareerFromState(s) {
+    if (!s || !s.player) return null;
+    var p = s.player;
+    var t = s.totals || {};
+    var isGK = isGKState(s);
+    var games = getTotalGames(s);
+    var goals = isGK ? 0 : (t.goals || 0);
+    var assists = isGK ? 0 : (t.assists || 0);
+    var cleanSheets = isGK ? (t.cleanSheets || 0) : 0;
+    var nCaps = getNationalCaps(s);
+    var nGoals = 0, nAssists = 0, nClean = 0;
+    var periods = Array.isArray(s.nationalTeamPeriods) ? s.nationalTeamPeriods : [];
+    for (var i = 0; i < periods.length; i++) {
+      var st = periods[i] && periods[i].stats ? periods[i].stats : periods[i];
+      if (!st) continue;
+      if (!isGK) {
+        nGoals += (st.goals || 0);
+        nAssists += (st.assists || 0);
+      } else {
+        nClean += (st.cleanSheets || 0);
+      }
+    }
+    var titles = countTrophies(s);
+    var awards = countAwards(s);
+    var overall = getPeakOverall(s) || p.overall || 70;
+    var score = overall * 20 + games
+      + (isGK ? cleanSheets * 4 : goals * 5 + assists * 2)
+      + nCaps
+      + (isGK ? nClean * 3 : nGoals * 5 + nAssists * 2)
+      + titles * 150 + awards * 300;
+    return {
+      surname: p.lastName || 'CRAQUE',
+      position: p.position || 'ATA',
+      role: isGK ? 'goalkeeper' : 'outfield',
+      overall: overall,
+      games: games,
+      goals: goals,
+      assists: assists,
+      clean_sheets: cleanSheets,
+      national_caps: nCaps,
+      titles: titles,
+      awards: awards,
+      country_code: (p.nationality && (p.nationality.iso_alpha2 || p.nationality.fifa_code)) || '',
+      country_name: (p.nationality && p.nationality.name) || '',
+      score: score
+    };
+  }
+
   function injectALigaCard(summaryEl) {
     if (!summaryEl || summaryEl.__aligaCardInjected) return;
-    if (!window.__coperoRanking || typeof window.__coperoRanking.extractCareer !== 'function') return;
 
-    var career = window.__coperoRanking.extractCareer(summaryEl);
-    if (!career || !career.overall) return;
+    var career = null;
+    if (window.__coperoRanking && typeof window.__coperoRanking.extractCareer === 'function') {
+      try { career = window.__coperoRanking.extractCareer(summaryEl); } catch (_) {}
+    }
+    if ((!career || !career.overall) && latestDetail && latestDetail.state) {
+      career = buildCareerFromState(latestDetail.state);
+    }
+    if (!career || !career.overall) {
+      summaryEl.__aligaCardPending = false;
+      return;
+    }
     summaryEl.__aligaCardInjected = true;
 
     var panel = document.createElement('section');

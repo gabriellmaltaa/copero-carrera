@@ -1021,6 +1021,26 @@ footer {
     display: none;
   }
 
+  /* Keep brand aligned left beside hamburger on mobile so it never collides with right tools */
+  header > div > div:first-child {
+    gap: 8px !important;
+  }
+
+  header .absolute.left-1\/2 {
+    position: static !important;
+    left: auto !important;
+    transform: none !important;
+  }
+
+  header h1 {
+    font-size: 1.25rem !important;
+  }
+
+  .aliga-crest-svg {
+    width: 24px;
+    height: 24px;
+  }
+
   .aliga-gazeta {
     padding: 8px 10px;
     gap: 8px;
