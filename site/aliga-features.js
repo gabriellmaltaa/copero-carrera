@@ -169,20 +169,28 @@
     return false;
   }
 
-  function getClubName(state, catalog) {
-    if (!state || !state.player || !state.player.currentTeamId || !catalog) return '';
+  function getClubInfo(state, catalog) {
+    if (!state || !state.player || !catalog) return null;
     var id = state.player.currentTeamId;
-    var teams = catalog.teams || catalog.teamsById || null;
-    if (teams) {
-      if (Array.isArray(teams)) {
-        for (var i = 0; i < teams.length; i++) {
-          if (teams[i] && teams[i].id === id) return teams[i].name || teams[i].short_name || '';
-        }
-      } else if (teams[id]) {
-        return teams[id].name || teams[id].short_name || '';
-      }
+    if (!id && Array.isArray(state.seasons) && state.seasons.length) {
+      id = state.seasons[state.seasons.length - 1].teamId;
     }
-    return '';
+    if (!id) return null;
+    var teams = catalog.teams || catalog.teamsById || null;
+    if (!teams) return null;
+    if (Array.isArray(teams)) {
+      for (var i = 0; i < teams.length; i++) {
+        if (teams[i] && teams[i].id === id) return teams[i];
+      }
+    } else if (teams[id]) {
+      return teams[id];
+    }
+    return null;
+  }
+
+  function getClubName(state, catalog) {
+    var club = getClubInfo(state, catalog);
+    return club ? (club.name || club.short_name || '') : '';
   }
 
   function escapeHtml(s) {
@@ -901,49 +909,198 @@
     c.closePath();
   }
 
+  var imgAssetCache = {};
+  function loadCardAsset(url, onReady) {
+    if (!url) return null;
+    var entry = imgAssetCache[url];
+    if (entry) {
+      if (entry.status === 'ok') return entry.img;
+      if (entry.status === 'loading' && onReady) entry.cbs.push(onReady);
+      return null;
+    }
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    entry = { status: 'loading', img: img, cbs: onReady ? [onReady] : [] };
+    imgAssetCache[url] = entry;
+    img.onload = function () {
+      entry.status = 'ok';
+      var list = entry.cbs.slice();
+      entry.cbs.length = 0;
+      for (var i = 0; i < list.length; i++) {
+        try { list[i](); } catch (_) {}
+      }
+    };
+    img.onerror = function () {
+      entry.status = 'err';
+      entry.cbs.length = 0;
+    };
+    img.src = url;
+    return null;
+  }
+
   function drawJerseySilhouette(c, cx, cy, skin, number) {
     c.save();
     c.translate(cx, cy);
+
+    // 3D studio drop shadow under the jersey model
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.62)';
+    c.shadowBlur = 24;
+    c.shadowOffsetX = 4;
+    c.shadowOffsetY = 16;
+
     c.beginPath();
-    c.moveTo(-46, -98);
-    c.lineTo(-18, -98);
-    c.quadraticCurveTo(0, -76, 18, -98);
-    c.lineTo(46, -98);
-    c.lineTo(112, -52);
-    c.lineTo(86, 6);
-    c.lineTo(54, -14);
-    c.lineTo(54, 108);
-    c.lineTo(-54, 108);
-    c.lineTo(-54, -14);
-    c.lineTo(-86, 6);
-    c.lineTo(-112, -52);
+    c.moveTo(-48, -100);
+    c.lineTo(-20, -100);
+    c.quadraticCurveTo(0, -74, 20, -100);
+    c.lineTo(48, -100);
+    c.lineTo(118, -50);
+    c.lineTo(90, 12);
+    c.lineTo(56, -12);
+    c.lineTo(58, 114);
+    c.quadraticCurveTo(0, 124, -58, 114);
+    c.lineTo(-56, -12);
+    c.lineTo(-90, 12);
+    c.lineTo(-118, -50);
     c.closePath();
+
     c.fillStyle = skin.jerseyMain;
     c.fill();
-    c.lineWidth = 6;
+    c.restore();
+
+    // Clip interior for 3D lighting, fabric stripes, cuffs & collar
+    c.save();
+    c.beginPath();
+    c.moveTo(-48, -100);
+    c.lineTo(-20, -100);
+    c.quadraticCurveTo(0, -74, 20, -100);
+    c.lineTo(48, -100);
+    c.lineTo(118, -50);
+    c.lineTo(90, 12);
+    c.lineTo(56, -12);
+    c.lineTo(58, 114);
+    c.quadraticCurveTo(0, 124, -58, 114);
+    c.lineTo(-56, -12);
+    c.lineTo(-90, 12);
+    c.lineTo(-118, -50);
+    c.closePath();
+    c.clip();
+
+    // Vertical jacquard fabric stripes
+    c.fillStyle = skin.jerseyTrim;
+    c.globalAlpha = 0.08;
+    for (var sx = -96; sx <= 96; sx += 26) {
+      c.fillRect(sx, -110, 12, 240);
+    }
+
+    // Chest geometric chevron band
+    c.globalAlpha = 0.2;
+    c.beginPath();
+    c.moveTo(-72, -36);
+    c.lineTo(0, -18);
+    c.lineTo(72, -36);
+    c.lineTo(72, -16);
+    c.lineTo(0, 2);
+    c.lineTo(-72, -16);
+    c.closePath();
+    c.fill();
+    c.globalAlpha = 1;
+
+    // 3D directional studio highlight (top-left) + volumetric shadow (bottom-right)
+    var lightGrad = c.createLinearGradient(-115, -105, 110, 120);
+    lightGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+    lightGrad.addColorStop(0.32, 'rgba(255,255,255,0.06)');
+    lightGrad.addColorStop(0.68, 'rgba(0,0,0,0.12)');
+    lightGrad.addColorStop(1, 'rgba(0,0,0,0.46)');
+    c.fillStyle = lightGrad;
+    c.fillRect(-130, -120, 260, 260);
+
+    // Sleeve cuff trim bars
+    c.strokeStyle = skin.jerseyTrim;
+    c.lineWidth = 8;
+    c.beginPath();
+    c.moveTo(-114, -44);
+    c.lineTo(-86, 12);
+    c.moveTo(114, -44);
+    c.lineTo(86, 12);
+    c.stroke();
+
+    // Ribbed V-neck collar
+    c.beginPath();
+    c.moveTo(-26, -102);
+    c.quadraticCurveTo(0, -64, 26, -102);
+    c.lineWidth = 10;
     c.strokeStyle = skin.jerseyTrim;
     c.stroke();
 
-    c.fillStyle = skin.jerseyTrim;
-    c.globalAlpha = 0.22;
-    c.fillRect(-50, -30, 100, 16);
-    c.globalAlpha = 1;
+    // Mini embroidered metallic chest badge on left chest
+    c.save();
+    c.translate(26, -46);
+    c.beginPath();
+    c.moveTo(0, -10);
+    c.lineTo(10, -7);
+    c.lineTo(10, 3);
+    c.quadraticCurveTo(0, 12, 0, 12);
+    c.quadraticCurveTo(0, 12, -10, 3);
+    c.lineTo(-10, -7);
+    c.closePath();
+    c.fillStyle = skin.border;
+    c.fill();
+    c.restore();
 
+    c.restore();
+
+    // Crisp outer rim stroke
+    c.beginPath();
+    c.moveTo(-48, -100);
+    c.lineTo(-20, -100);
+    c.quadraticCurveTo(0, -74, 20, -100);
+    c.lineTo(48, -100);
+    c.lineTo(118, -50);
+    c.lineTo(90, 12);
+    c.lineTo(56, -12);
+    c.lineTo(58, 114);
+    c.quadraticCurveTo(0, 124, -58, 114);
+    c.lineTo(-56, -12);
+    c.lineTo(-90, 12);
+    c.lineTo(-118, -50);
+    c.closePath();
+    c.lineWidth = 5;
+    c.strokeStyle = skin.jerseyTrim;
+    c.stroke();
+
+    // 3D Embossed Jersey Number
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.65)';
+    c.shadowBlur = 8;
+    c.shadowOffsetY = 5;
     c.fillStyle = skin.jerseyTrim;
-    c.font = '700 84px "Teko", "Barlow Condensed", sans-serif';
+    c.font = '700 88px "Teko", "Barlow Condensed", sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(String(number || 10), 0, 34);
+    c.fillText(String(number || 10), 0, 42);
+    c.restore();
     c.restore();
   }
 
   function drawALigaCard(canvas, career, skinId) {
+    if (!canvas) return;
     var W = 660;
     var H = 920;
     canvas.width = W;
     canvas.height = H;
     var c = canvas.getContext('2d');
     var skin = getSkin(skinId || selectedSkinId);
+
+    // Preload real club crest & country flag; redraw cleanly once ready
+    var rerender = function () {
+      if (canvas.isConnected && canvas.dataset.activeSkin === skin.id) {
+        drawALigaCard(canvas, career, skin.id);
+      }
+    };
+    canvas.dataset.activeSkin = skin.id;
+    var clubImg = career.clubLogoUrl ? loadCardAsset(career.clubLogoUrl, rerender) : null;
+    var flagImg = career.flagUrl ? loadCardAsset(career.flagUrl, rerender) : null;
 
     c.clearRect(0, 0, W, H);
 
@@ -953,9 +1110,17 @@
 
     var grad = c.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, skin.bgTop);
-    grad.addColorStop(0.55, skin.bgMid);
+    grad.addColorStop(0.52, skin.bgMid);
     grad.addColorStop(1, skin.bgBot);
     c.fillStyle = grad;
+    c.fillRect(0, 0, W, H);
+
+    // Studio top-left metallic spotlight bloom
+    var spot = c.createRadialGradient(W * 0.28, 120, 20, W * 0.35, 220, 420);
+    spot.addColorStop(0, 'rgba(255,255,255,0.22)');
+    spot.addColorStop(0.5, 'rgba(255,255,255,0.04)');
+    spot.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = spot;
     c.fillRect(0, 0, W, H);
 
     // Sunburst stadium rays
@@ -966,113 +1131,165 @@
       c.rotate((Math.PI * 2) / 16);
       c.beginPath();
       c.moveTo(0, 0);
-      c.lineTo(-20, -470);
-      c.lineTo(20, -470);
+      c.lineTo(-18, -480);
+      c.lineTo(18, -480);
       c.closePath();
       c.fill();
     }
     c.restore();
 
-    // Diagonal metallic sheen bands
-    c.strokeStyle = skin.isMythic ? 'rgba(250,204,21,0.11)' : 'rgba(255,255,255,0.06)';
-    c.lineWidth = skin.isMythic ? 4 : 3;
-    for (var dx = -H; dx < W + H; dx += 28) {
+    // Brushed metallic diagonal sheen lines
+    c.strokeStyle = skin.isMythic ? 'rgba(250,204,21,0.12)' : 'rgba(255,255,255,0.055)';
+    c.lineWidth = skin.isMythic ? 4 : 2.5;
+    for (var dx = -H; dx < W + H; dx += 30) {
       c.beginPath();
       c.moveTo(dx, 0);
       c.lineTo(dx + H * 0.65, H);
       c.stroke();
     }
 
-    // Extra Mythic diamond corner facets for Ultra Legendary / God / 1-in-1000 cards
+    // Extra Mythic diamond facets for Ultra Legendary / Deus do Futebol / 1-in-1000
     if (skin.isMythic) {
       c.strokeStyle = skin.border;
-      c.globalAlpha = 0.28;
-      c.lineWidth = 2;
+      c.globalAlpha = 0.32;
+      c.lineWidth = 2.5;
       c.beginPath();
       c.moveTo(W / 2, 46);
-      c.lineTo(W - 60, 265);
-      c.lineTo(W / 2, 460);
-      c.lineTo(60, 265);
+      c.lineTo(W - 58, 265);
+      c.lineTo(W / 2, 462);
+      c.lineTo(58, 265);
       c.closePath();
       c.stroke();
       c.globalAlpha = 1;
     }
 
     if (skin.id === 'brasil') {
-      var botGrad = c.createLinearGradient(0, 520, 0, H);
+      var botGrad = c.createLinearGradient(0, 510, 0, H);
       botGrad.addColorStop(0, 'rgba(8,46,23,0.0)');
-      botGrad.addColorStop(0.28, 'rgba(8,46,23,0.88)');
-      botGrad.addColorStop(1, 'rgba(6,34,17,0.96)');
+      botGrad.addColorStop(0.28, 'rgba(8,46,23,0.9)');
+      botGrad.addColorStop(1, 'rgba(6,34,17,0.97)');
       c.fillStyle = botGrad;
-      c.fillRect(0, 520, W, H - 520);
+      c.fillRect(0, 510, W, H - 510);
     }
 
     // Top-center edition ribbon
     c.fillStyle = skin.isMythic ? skin.border : skin.ink;
-    c.globalAlpha = skin.isMythic ? 0.96 : 0.74;
+    c.globalAlpha = skin.isMythic ? 0.96 : 0.78;
     c.font = '700 22px "Rajdhani", "Barlow Condensed", sans-serif';
     c.textAlign = 'center';
     c.fillText(skin.badgeText, W / 2, 74);
     c.globalAlpha = 1;
 
-    // LEFT COLUMN: Huge OVR + Position + Country + A LIGA Crest
+    // LEFT COLUMN: Huge 3D-shaded OVR + Position + Country Flag + 3D Club Crest
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.45)';
+    c.shadowBlur = 12;
+    c.shadowOffsetY = 5;
     c.textAlign = 'center';
     c.fillStyle = skin.isMythic ? skin.border : skin.ink;
-    c.font = '700 144px "Teko", "Barlow Condensed", sans-serif';
+    c.font = '700 148px "Teko", "Barlow Condensed", sans-serif';
     c.fillText(String(career.overall || 75), 148, 224);
-
-    c.fillStyle = skin.ink;
-    c.font = '700 48px "Rajdhani", "Barlow Condensed", sans-serif';
-    c.fillText(String(career.position || 'CA').toUpperCase(), 148, 276);
-
-    c.fillStyle = skin.borderInner;
-    c.fillRect(102, 294, 92, 3);
-
-    var nat = String(career.country_code || career.country_name || 'PRO').toUpperCase().slice(0, 6);
-    c.fillStyle = skin.ink;
-    c.font = '700 32px "Rajdhani", "Barlow Condensed", sans-serif';
-    c.fillText(nat, 148, 336);
-
-    // Mini A Liga shield emblem under country
-    c.save();
-    c.translate(120, 354);
-    c.scale(0.88, 0.88);
-    c.beginPath();
-    c.moveTo(8, 6);
-    c.lineTo(56, 6);
-    c.lineTo(56, 32);
-    c.bezierCurveTo(56, 46, 46, 56, 32, 60);
-    c.bezierCurveTo(18, 56, 8, 46, 8, 32);
-    c.closePath();
-    c.fillStyle = '#0F141E';
-    c.fill();
-    c.lineWidth = 3.5;
-    c.strokeStyle = skin.border;
-    c.stroke();
-    c.fillStyle = skin.border;
-    c.font = '700 30px "Teko", sans-serif';
-    c.textAlign = 'center';
-    c.fillText('A', 32, 44);
     c.restore();
 
-    // Custom Football Jersey
+    c.textAlign = 'center';
+    c.fillStyle = skin.ink;
+    c.font = '700 46px "Rajdhani", "Barlow Condensed", sans-serif';
+    c.fillText(String(career.position || 'CA').toUpperCase(), 148, 274);
+
+    c.fillStyle = skin.borderInner;
+    c.fillRect(100, 290, 96, 3);
+
+    // Country Flag tile (real SVG flag if loaded, fallback to code)
+    if (flagImg && flagImg.naturalWidth > 0) {
+      c.save();
+      c.shadowColor = 'rgba(0,0,0,0.45)';
+      c.shadowBlur = 8;
+      c.shadowOffsetY = 4;
+      c.fillStyle = '#0c111a';
+      c.fillRect(114, 304, 68, 46);
+      c.drawImage(flagImg, 114, 304, 68, 46);
+      c.strokeStyle = 'rgba(255,255,255,0.45)';
+      c.lineWidth = 2;
+      c.strokeRect(114, 304, 68, 46);
+      c.restore();
+    } else {
+      var nat = String(career.country_code || career.country_name || 'PRO').toUpperCase().slice(0, 6);
+      c.fillStyle = skin.ink;
+      c.font = '700 32px "Rajdhani", "Barlow Condensed", sans-serif';
+      c.fillText(nat, 148, 336);
+    }
+
+    // Real 3D-lit Club Crest (or fallback A Liga shield)
+    if (clubImg && clubImg.naturalWidth > 0) {
+      c.save();
+      // Subtle metallic halo pedestal behind club crest
+      var crestHalo = c.createRadialGradient(148, 398, 6, 148, 398, 44);
+      crestHalo.addColorStop(0, 'rgba(255,255,255,0.28)');
+      crestHalo.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = crestHalo;
+      c.beginPath();
+      c.arc(148, 398, 44, 0, Math.PI * 2);
+      c.fill();
+
+      c.shadowColor = 'rgba(0,0,0,0.65)';
+      c.shadowBlur = 12;
+      c.shadowOffsetY = 6;
+      var aspect = clubImg.naturalWidth / Math.max(1, clubImg.naturalHeight);
+      var cw = 64, ch = 64;
+      if (aspect > 1) ch = 64 / aspect;
+      else cw = 64 * aspect;
+      c.drawImage(clubImg, 148 - cw / 2, 398 - ch / 2, cw, ch);
+      c.restore();
+    } else {
+      c.save();
+      c.translate(120, 362);
+      c.scale(0.88, 0.88);
+      c.shadowColor = 'rgba(0,0,0,0.55)';
+      c.shadowBlur = 10;
+      c.shadowOffsetY = 4;
+      c.beginPath();
+      c.moveTo(8, 6);
+      c.lineTo(56, 6);
+      c.lineTo(56, 32);
+      c.bezierCurveTo(56, 46, 46, 56, 32, 60);
+      c.bezierCurveTo(18, 56, 8, 46, 8, 32);
+      c.closePath();
+      c.fillStyle = '#0F141E';
+      c.fill();
+      c.lineWidth = 3.5;
+      c.strokeStyle = skin.border;
+      c.stroke();
+      c.fillStyle = skin.border;
+      c.font = '700 30px "Teko", sans-serif';
+      c.textAlign = 'center';
+      c.fillText('A', 32, 44);
+      c.restore();
+    }
+
+    // 3D Sculpted Football Jersey Model
     drawJerseySilhouette(c, 412, 272, skin, career.shirtNumber || 10);
 
     var textInkBottom = skin.id === 'brasil' ? '#FFFBEB' : skin.ink;
     var textMutedBottom = skin.id === 'brasil' ? '#FEF08A' : skin.muted;
     var divBottom = skin.id === 'brasil' ? 'rgba(254,240,138,0.45)' : skin.borderInner;
 
+    // Nameplate metallic separator
     c.fillStyle = divBottom;
-    c.fillRect(72, 448, W - 144, 3);
+    c.fillRect(68, 452, W - 136, 3);
 
     var displayName = String(career.surname || 'CRAQUE').toUpperCase().slice(0, 16);
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.35)';
+    c.shadowBlur = 8;
+    c.shadowOffsetY = 3;
     c.textAlign = 'center';
     c.fillStyle = textInkBottom;
-    c.font = '700 78px "Teko", "Barlow Condensed", sans-serif';
-    c.fillText(displayName, W / 2, 514);
+    c.font = '700 80px "Teko", "Barlow Condensed", sans-serif';
+    c.fillText(displayName, W / 2, 518);
+    c.restore();
 
     c.fillStyle = divBottom;
-    c.fillRect(96, 534, W - 192, 3);
+    c.fillRect(92, 536, W - 184, 3);
 
     // 6-Attribute Split Grid
     var isGK = career.role === 'goalkeeper';
@@ -1112,22 +1329,34 @@
     }
 
     c.fillStyle = divBottom;
-    c.fillRect(190, 766, W - 380, 2);
+    c.fillRect(184, 766, W - 368, 2);
 
     c.textAlign = 'center';
     c.fillStyle = textMutedBottom;
     c.font = '700 22px "Rajdhani", "Barlow Condensed", sans-serif';
-    c.fillText('NOTA ' + String(career.score || 0) + ' · A LIGA', W / 2, 804);
+    c.fillText('NOTA ' + String(career.score || 0) + ' · A LIGA', W / 2, 806);
 
     c.restore();
 
+    // 3D Sculpted Metallic Shield Bevel Rim
+    var rimGrad = c.createLinearGradient(0, 0, W, H);
+    rimGrad.addColorStop(0, '#FFFFFF');
+    rimGrad.addColorStop(0.22, skin.border);
+    rimGrad.addColorStop(0.75, skin.border);
+    rimGrad.addColorStop(1, 'rgba(0,0,0,0.45)');
+
     traceShield(c, W, H, 16);
-    c.lineWidth = skin.isMythic ? 12 : 10;
-    c.strokeStyle = skin.border;
+    c.lineWidth = skin.isMythic ? 13 : 11;
+    c.strokeStyle = rimGrad;
     c.stroke();
 
-    traceShield(c, W, H, 30);
-    c.lineWidth = 2.5;
+    traceShield(c, W, H, 28);
+    c.lineWidth = 3;
+    c.strokeStyle = 'rgba(0,0,0,0.42)';
+    c.stroke();
+
+    traceShield(c, W, H, 32);
+    c.lineWidth = 2;
     c.strokeStyle = skin.borderInner;
     c.stroke();
   }
@@ -1145,7 +1374,7 @@
     return count;
   }
 
-  function buildCareerFromState(s) {
+  function buildCareerFromState(s, catalog) {
     if (!s || !s.player) return null;
     var p = s.player;
     var t = s.totals || {};
@@ -1176,6 +1405,7 @@
       + nCaps
       + (isGK ? nClean * 3 : nGoals * 5 + nAssists * 2)
       + titles * 150 + awards * 300;
+    var clubObj = getClubInfo(s, catalog || (latestDetail && latestDetail.catalog));
     return {
       surname: p.lastName || 'CRAQUE',
       shirtNumber: p.preferredNumber || 10,
@@ -1192,6 +1422,8 @@
       ballonDorCount: ballonDorCount,
       country_code: (p.nationality && (p.nationality.iso_alpha2 || p.nationality.fifa_code)) || '',
       country_name: (p.nationality && p.nationality.name) || '',
+      flagUrl: (p.nationality && p.nationality.flag_url) || '',
+      clubLogoUrl: (clubObj && clubObj.logo_url) || '',
       score: score
     };
   }
@@ -1241,7 +1473,12 @@
       '<div class="aliga-skin-group-label">Estilos Clássicos A Liga</div>' +
       '<div class="aliga-skin-bar" role="radiogroup" aria-label="Estilos Clássicos">' + classicBtns + '</div>' +
       '<div class="aliga-card-panel-body">' +
-        '<canvas class="aliga-card-canvas" aria-label="Carta Personalizada A Liga"></canvas>' +
+        '<div class="aliga-card-3d-stage">' +
+          '<div class="aliga-card-3d-wrap">' +
+            '<canvas class="aliga-card-canvas" aria-label="Carta Personalizada A Liga"></canvas>' +
+            '<div class="aliga-card-foil" aria-hidden="true"></div>' +
+          '</div>' +
+        '</div>' +
         '<div class="aliga-card-actions">' +
           '<p class="aliga-card-copy">' + copyText + '</p>' +
           '<button type="button" class="aliga-card-btn">⬇ Baixar Minha Carta (PNG)</button>' +
@@ -1250,10 +1487,43 @@
     );
   }
 
+  function wireCard3DTilt(container) {
+    var stage = container.querySelector('.aliga-card-3d-stage');
+    var wrap = container.querySelector('.aliga-card-3d-wrap');
+    var foil = container.querySelector('.aliga-card-foil');
+    if (!stage || !wrap) return;
+    if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    stage.addEventListener('pointermove', function (ev) {
+      var rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var px = (ev.clientX - rect.left) / rect.width;
+      var py = (ev.clientY - rect.top) / rect.height;
+      var ry = (px - 0.5) * 18;
+      var rx = (0.5 - py) * 14;
+      wrap.classList.add('is-tilting');
+      wrap.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+      wrap.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      if (foil) {
+        foil.style.setProperty('--gx', Math.round(px * 100) + '%');
+        foil.style.setProperty('--gy', Math.round(py * 100) + '%');
+        foil.style.setProperty('--glare-op', '1');
+      }
+    });
+    stage.addEventListener('pointerleave', function () {
+      wrap.classList.remove('is-tilting');
+      wrap.style.setProperty('--rx', '0deg');
+      wrap.style.setProperty('--ry', '0deg');
+      if (foil) foil.style.setProperty('--glare-op', '0');
+    });
+  }
+
   function wireCardStudio(container, career, initialSkinId) {
     var activeId = initialSkinId || selectedSkinId;
     var canvas = container.querySelector('canvas');
     drawALigaCard(canvas, career, activeId);
+    wireCard3DTilt(container);
 
     var skinBtns = container.querySelectorAll('.aliga-skin-btn:not(:disabled)');
     for (var i = 0; i < skinBtns.length; i++) {
@@ -1298,7 +1568,7 @@
   var liveCardModalEl = null;
   function openLiveCardModal() {
     if (!latestDetail || !latestDetail.state) return;
-    var career = buildCareerFromState(latestDetail.state);
+    var career = buildCareerFromState(latestDetail.state, latestDetail.catalog);
     if (!career) return;
     var unlocked = getUnlockedPrestige(career);
     var initialSkin = unlocked.length > 0 ? unlocked[0].id : selectedSkinId;
@@ -1337,7 +1607,7 @@
 
     var career = null;
     if (latestDetail && latestDetail.state) {
-      career = buildCareerFromState(latestDetail.state);
+      career = buildCareerFromState(latestDetail.state, latestDetail.catalog);
     }
     if ((!career || !career.overall) && window.__coperoRanking && typeof window.__coperoRanking.extractCareer === 'function') {
       try { career = window.__coperoRanking.extractCareer(summaryEl); } catch (_) {}
@@ -1411,8 +1681,24 @@
     }
   }
 
+  function enhance3DEmblems() {
+    var imgs = document.querySelectorAll('main img[src*="/media/logos/football/"]:not([aria-hidden="true"]):not([data-aliga-3d])');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      img.dataset.aliga3d = '1';
+      var cls = String(img.className || '');
+      var rect = img.getBoundingClientRect ? img.getBoundingClientRect() : null;
+      var bigByRect = rect && (rect.width >= 22 || rect.height >= 22);
+      var bigByClass = /(?:h-(?:7|8|9|10|11|12|14|16|20|full)|max-h-\[|w-\[60%\]|var\(--asset-s)/.test(cls);
+      if (bigByRect || bigByClass) {
+        img.classList.add('aliga-badge-3d-lg');
+      }
+    }
+  }
+
   function scanDOM() {
     ensureHeaderTools();
+    enhance3DEmblems();
     var summary = document.querySelector('[data-career-phase="summary"]');
     if (summary) {
       if (!summary.__aligaCardInjected && !summary.__aligaCardPending) {

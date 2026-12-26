@@ -165,45 +165,71 @@
     if (posSweep > 0.45) drawSliceText(posSweep / 2, posProb + '%', 'SUCESSO');
     if (negSweep > 0.45) drawSliceText(posSweep + negSweep / 2, negProb + '%', 'FALHA');
 
-    // Outer metallic bezel & 24 brass pegs
+    // Outer 3D forged metallic bezel & 24 brass pegs
+    var bezelGrad = c.createLinearGradient(-outerR, -outerR, outerR, outerR);
+    bezelGrad.addColorStop(0, '#3a4962');
+    bezelGrad.addColorStop(0.45, '#17202e');
+    bezelGrad.addColorStop(1, '#090d14');
     c.beginPath();
     c.arc(0, 0, outerR, 0, Math.PI * 2);
-    c.lineWidth = 9;
-    c.strokeStyle = '#1E2421';
+    c.lineWidth = 10;
+    c.strokeStyle = bezelGrad;
     c.stroke();
 
     c.beginPath();
-    c.arc(0, 0, outerR - 4, 0, Math.PI * 2);
+    c.arc(0, 0, outerR - 4.5, 0, Math.PI * 2);
     c.lineWidth = 2.5;
-    c.strokeStyle = '#EAB308';
+    c.strokeStyle = '#F5BE2C';
     c.stroke();
 
     var pegCount = 24;
     for (var i = 0; i < pegCount; i++) {
       var pa = (i / pegCount) * Math.PI * 2;
-      var px = Math.cos(pa) * (outerR - 4);
-      var py = Math.sin(pa) * (outerR - 4);
+      var px = Math.cos(pa) * (outerR - 4.5);
+      var py = Math.sin(pa) * (outerR - 4.5);
       c.beginPath();
-      c.arc(px, py, 2.7, 0, Math.PI * 2);
-      c.fillStyle = i % 2 === 0 ? '#FACC15' : '#F5F6F4';
+      c.arc(px, py, 2.9, 0, Math.PI * 2);
+      c.fillStyle = i % 2 === 0 ? '#FDE047' : '#F4F7FB';
       c.fill();
     }
 
-    // Center A Liga Hub
+    // Center 3D Raised Brass & Carbon Hub
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.6)';
+    c.shadowBlur = 10;
+    c.shadowOffsetY = 4;
+    var hubGrad = c.createRadialGradient(-8, -8, 4, 0, 0, 30);
+    hubGrad.addColorStop(0, '#293548');
+    hubGrad.addColorStop(0.6, '#121824');
+    hubGrad.addColorStop(1, '#070a0f');
     c.beginPath();
-    c.arc(0, 0, 28, 0, Math.PI * 2);
-    c.fillStyle = '#111413';
+    c.arc(0, 0, 30, 0, Math.PI * 2);
+    c.fillStyle = hubGrad;
     c.fill();
-    c.lineWidth = 3;
-    c.strokeStyle = '#EAB308';
+    c.lineWidth = 3.2;
+    c.strokeStyle = '#F5BE2C';
     c.stroke();
+    c.restore();
 
-    c.fillStyle = '#EAB308';
-    c.font = '800 16px "Barlow Condensed", system-ui, sans-serif';
+    c.fillStyle = '#FDE047';
+    c.font = '800 16px "Teko", "Barlow Condensed", system-ui, sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText('A LIGA', 0, 1);
 
+    c.restore();
+
+    // Non-rotating studio glass specular gloss on top-left of wheel
+    c.save();
+    c.beginPath();
+    c.arc(cx, cy, rimR, 0, Math.PI * 2);
+    c.clip();
+    var gloss = c.createRadialGradient(cx - rimR * 0.38, cy - rimR * 0.42, 8, cx - rimR * 0.25, cy - rimR * 0.28, rimR * 0.95);
+    gloss.addColorStop(0, 'rgba(255,255,255,0.22)');
+    gloss.addColorStop(0.42, 'rgba(255,255,255,0.04)');
+    gloss.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = gloss;
+    c.fillRect(0, 0, cssSize, cssSize);
     c.restore();
   }
 

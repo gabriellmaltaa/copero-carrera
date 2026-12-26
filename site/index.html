@@ -6,15 +6,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" data-theme-favicon>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="A Liga" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>A Liga - Simulador de Carreira</title>
     <meta name="description" content="Construa sua carreira no futebol, desbloqueie cards lendários e dispute o TOP 1 de OVR em A Liga." />
     
-    <meta name="theme-color" content="#0a0d12" />
+    <meta name="theme-color" content="#0b0f17" />
     
     <meta property="og:title" content="A Liga | Torne-se uma lenda" />
     <meta property="og:description" content="Construa sua carreira no futebol, desbloqueie cards raros e lendários e chegue ao TOP 1 de OVR." />
@@ -116,5 +116,30 @@
     </div>
     <noscript><style>.copero-boot-ring { animation: none; }</style><div style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:var(--copero-boot-bg);color:var(--copero-boot-fg);font:16px system-ui;text-align:center;padding:24px">Você precisa ativar o JavaScript para jogar A Liga.</div></noscript>
     <div id="root" inert></div>
+    <!-- 3D Sculpted Metallic Bevel Filters for Club Crests & Trophies -->
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+      <defs>
+        <filter id="aliga-crest-3d" x="-22%" y="-22%" width="144%" height="148%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.35" result="blur"/>
+          <feSpecularLighting in="blur" surfaceScale="3.2" specularConstant="0.72" specularExponent="22" lighting-color="#fff8dc" result="specOut">
+            <fePointLight x="-80" y="-110" z="150"/>
+          </feSpecularLighting>
+          <feComposite in="specOut" in2="SourceAlpha" operator="in" result="specClip"/>
+          <feComposite in="SourceGraphic" in2="specClip" operator="arithmetic" k1="0" k2="1" k3="0.58" k4="0" result="litEmblem"/>
+          <feDropShadow dx="0" dy="2" stdDeviation="1.1" flood-color="#04070c" flood-opacity="0.78" result="edgeDepth"/>
+          <feDropShadow dx="0" dy="6" stdDeviation="4.5" flood-color="#020408" flood-opacity="0.58"/>
+        </filter>
+        <filter id="aliga-trophy-3d" x="-25%" y="-25%" width="150%" height="155%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="tBlur"/>
+          <feSpecularLighting in="tBlur" surfaceScale="4.0" specularConstant="0.92" specularExponent="26" lighting-color="#fff4b8" result="tSpec">
+            <fePointLight x="-70" y="-120" z="160"/>
+          </feSpecularLighting>
+          <feComposite in="tSpec" in2="SourceAlpha" operator="in" result="tClip"/>
+          <feComposite in="SourceGraphic" in2="tClip" operator="arithmetic" k1="0" k2="1" k3="0.72" k4="0" result="litTrophy"/>
+          <feDropShadow dx="0" dy="3" stdDeviation="1.4" flood-color="#1a1102" flood-opacity="0.75"/>
+          <feDropShadow dx="0" dy="8" stdDeviation="5" flood-color="#000000" flood-opacity="0.55"/>
+        </filter>
+      </defs>
+    </svg>
   </body>
 </html>
