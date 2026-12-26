@@ -1119,3 +1119,412 @@ footer {
     animation: none !important;
   }
 }
+
+/* ============================================================================
+ * Unified Auth Modal (Email + Google) & Center-Screen Roulette Wheel Styles
+ * ============================================================================ */
+
+.aliga-tool-btn.aliga-roulette-btn.is-active {
+  border-color: #eab308;
+  background: rgba(234, 179, 8, 0.14);
+}
+
+.aliga-auth-box {
+  width: min(440px, 100%) !important;
+}
+
+.aliga-auth-body {
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.aliga-auth-google-full {
+  width: 100%;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid #38403c;
+  background: #1b201e;
+  color: #f5f6f4;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.aliga-auth-google-full:hover:not(:disabled) {
+  background: #242b28;
+  border-color: #54605a;
+}
+
+.aliga-auth-google-full:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.aliga-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7d8681;
+}
+
+.aliga-auth-divider::before,
+.aliga-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #262c29;
+}
+
+.aliga-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 7px;
+  background: #171b19;
+  border: 1px solid #262c29;
+}
+
+.aliga-auth-tab {
+  min-height: 36px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #9ba39e;
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.aliga-auth-tab.is-active {
+  background: #eab308;
+  color: #0b0d0c;
+}
+
+.aliga-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.aliga-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.aliga-field span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #c2cac5;
+}
+
+.aliga-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #2e3531;
+  background: #0d0f0e;
+  color: #f5f6f4;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.aliga-field input:focus {
+  border-color: #eab308;
+}
+
+.aliga-auth-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: #9fa8a3;
+  line-height: 1.4;
+}
+
+.aliga-auth-alert {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.aliga-auth-alert.is-err {
+  background: rgba(220, 38, 38, 0.14);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #fecaca;
+}
+
+.aliga-auth-alert.is-ok {
+  background: rgba(22, 163, 74, 0.14);
+  border: 1px solid rgba(22, 163, 74, 0.45);
+  color: #bbf7d0;
+}
+
+.aliga-auth-submit {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 6px;
+  border: 1px solid #facc15;
+  background: #eab308;
+  color: #0b0d0c;
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #a16207;
+}
+
+.aliga-auth-submit:hover:not(:disabled) {
+  background: #facc15;
+}
+
+.aliga-auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.aliga-auth-link {
+  align-self: center;
+  border: none;
+  background: transparent;
+  color: #9fa8a3;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.aliga-auth-link:hover {
+  color: #eab308;
+  text-decoration: underline;
+}
+
+.aliga-auth-prov {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #232926;
+  color: #eab308;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* ---------- Center-Screen Roulette Wheel Overlay ---------- */
+
+.aliga-roulette-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 8, 7, 0.84);
+  animation: aliga-roul-in 0.2s ease-out forwards;
+}
+
+.aliga-roulette-overlay.is-closing {
+  animation: aliga-roul-out 0.22s ease-in forwards;
+}
+
+.aliga-roulette-card {
+  width: min(390px, 100%);
+  border-radius: 10px;
+  border: 1px solid #313834;
+  border-top: 4px solid #eab308;
+  background: #121514;
+  color: #f5f6f4;
+  padding: 16px 16px 18px;
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.aliga-roulette-kicker {
+  margin: 0 0 2px;
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #eab308;
+}
+
+.aliga-roulette-title {
+  margin: 0;
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.06;
+}
+
+.aliga-roulette-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: #a3aca7;
+}
+
+.aliga-roulette-stage {
+  position: relative;
+  width: 276px;
+  height: 276px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.aliga-roulette-canvas {
+  width: 276px;
+  height: 276px;
+  display: block;
+}
+
+.aliga-roulette-pointer {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 24px solid #facc15;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.65));
+  z-index: 3;
+  transform-origin: 50% 2px;
+}
+
+.aliga-roulette-pointer.is-kick {
+  animation: aliga-ptr-kick 0.08s ease-out;
+}
+
+@keyframes aliga-ptr-kick {
+  0% { transform: translateX(-50%) rotate(0deg); }
+  45% { transform: translateX(-50%) rotate(-16deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+
+.aliga-roulette-odds {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.aliga-odd-pill {
+  padding: 7px 9px;
+  border-radius: 6px;
+  border: 1px solid #272d2a;
+  background: #171b19;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aliga-odd-pill.is-pos {
+  border-left: 3px solid #22c55e;
+}
+
+.aliga-odd-pill.is-neg {
+  border-left: 3px solid #ef4444;
+}
+
+.aliga-odd-pill strong {
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.aliga-odd-pill.is-pos strong {
+  color: #4ade80;
+}
+
+.aliga-odd-pill.is-neg strong {
+  color: #f87171;
+}
+
+.aliga-odd-pill span {
+  font-size: 11.5px;
+  color: #c2cac5;
+  line-height: 1.25;
+}
+
+.aliga-roulette-result {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #1a1f1d;
+  border: 1px solid #2b322e;
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #d4dad6;
+}
+
+.aliga-roulette-result.is-pos {
+  background: #14532d;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+
+.aliga-roulette-result.is-neg {
+  background: #7f1d1d;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+@keyframes aliga-roul-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes aliga-roul-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (max-width: 480px) {
+  .aliga-roulette-stage,
+  .aliga-roulette-canvas {
+    width: 244px;
+    height: 244px;
+  }
+  .aliga-tool-btn.is-icon-only {
+    width: 30px;
+    height: 32px;
+    padding: 0;
+  }
+}

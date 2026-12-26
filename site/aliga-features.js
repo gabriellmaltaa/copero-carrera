@@ -223,6 +223,18 @@
       tools.appendChild(soundBtn);
     }
 
+    var rouletteBtn = tools.querySelector('.aliga-roulette-btn');
+    if (!rouletteBtn) {
+      rouletteBtn = document.createElement('button');
+      rouletteBtn.type = 'button';
+      rouletteBtn.className = 'aliga-tool-btn is-icon-only aliga-roulette-btn';
+      rouletteBtn.addEventListener('click', function () {
+        if (window.__aligaRoulette) window.__aligaRoulette.toggle();
+        updateHeaderTools();
+      });
+      tools.appendChild(rouletteBtn);
+    }
+
     var missionBtn = tools.querySelector('.aliga-missions-btn');
     if (!missionBtn) {
       missionBtn = document.createElement('button');
@@ -247,6 +259,18 @@
         soundBtn.textContent = muted ? '🔇' : '🔊';
         soundBtn.title = muted ? 'Ativar som de estádio' : 'Silenciar som';
         soundBtn.setAttribute('aria-label', soundBtn.title);
+      }
+    }
+    var rouletteOn = window.__aligaRoulette ? window.__aligaRoulette.isEnabled() : true;
+    var rouletteBtn = document.querySelector('.aliga-roulette-btn');
+    if (rouletteBtn) {
+      var rKey = rouletteOn ? '1' : '0';
+      if (rouletteBtn.dataset.on !== rKey) {
+        rouletteBtn.dataset.on = rKey;
+        rouletteBtn.textContent = '🎡';
+        rouletteBtn.classList.toggle('is-active', rouletteOn);
+        rouletteBtn.title = rouletteOn ? 'Modo Roleta: ATIVADO (clique para desativar)' : 'Modo Roleta: DESATIVADO (clique para ativar)';
+        rouletteBtn.setAttribute('aria-label', rouletteBtn.title);
       }
     }
     var missionBtn = document.querySelector('.aliga-missions-btn');

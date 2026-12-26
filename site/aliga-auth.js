@@ -1,7 +1,7 @@
-/* A Liga — Autenticação com Google / Gmail via Supabase Auth.
- * Monta um botão compacto "Entrar com Google" no cabeçalho do jogo,
- * mantém a sessão OAuth e sincroniza o nome/avatar com o ranking.
- */
+/* ============================================================================
+ * A LIGA — Autenticação Completa via Supabase Auth (Google / Gmail + E-mail)
+ * Métodos ativos na Supabase: Google OAuth + E-mail/Senha (Login, Cadastro, Recuperação)
+ * ============================================================================ */
 (function () {
   'use strict';
   if (window.__aligaAuth) return;
@@ -16,7 +16,11 @@
     loading: true,
     busy: false,
     menuOpen: false,
+    modalOpen: false,
+    tab: 'login', // 'login' | 'signup' | 'reset'
+    feedback: null, // { type: 'error' | 'success', text: string }
     mountEl: null,
+    modalEl: null,
     toastTimer: null
   };
 
@@ -27,6 +31,41 @@
     '<path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.63H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.37l3.99-3.09z"/>' +
     '<path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.63l3.99 3.09C6.23 6.86 8.88 4.75 12 4.75z"/>' +
     '</svg>';
+
+  var USER_SVG =
+    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' +
+    '</svg>';
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function translateAuthError(rawMsg) {
+    var m = String(rawMsg || '').toLowerCase();
+    if (m.indexOf('invalid login credentials') >= 0) return 'E-mail ou senha incorretos.';
+    if (m.indexOf('email not confirmed') >= 0) return 'Confirme seu e-mail no link enviado antes de entrar.';
+    if (m.indexOf('user already registered') >= 0 || m.indexOf('already exists') >= 0) {
+      return 'Este e-mail já está cadastrado. Use a aba Entrar.';
+    }
+    if (m.indexOf('password should be at least') >= 0 || m.indexOf('weak password') >= 0) {
+      return 'A senha precisa ter pelo menos 6 caracteres.';
+    }
+    if (m.indexOf('unable to validate email') >= 0 || m.indexOf('invalid format') >= 0) {
+      return 'Informe um endereço de e-mail válido.';
+    }
+    if (m.indexOf('rate limit') >= 0 || m.indexOf('too many requests') >= 0) {
+      return 'Muitas tentativas em sequência. Aguarde alguns instantes e tente de novo.';
+    }
+    if (m.indexOf('not enabled') >= 0 || m.indexOf('unsupported provider') >= 0) {
+      return 'Provedor não ativado na Supabase.';
+    }
+    return rawMsg || 'Não foi possível concluir a autenticação agora.';
+  }
 
   function showToast(msg, isError) {
     var el = document.getElementById('aliga-auth-toast');
@@ -79,7 +118,7 @@
   function getUserDisplay(user) {
     if (!user) return null;
     var meta = user.user_metadata || {};
-    var fullName = (meta.full_name || meta.name || '').trim();
+    var fullName = (meta.full_name || meta.name || meta.nickname || '').trim();
     var email = (user.email || '').trim();
     var shortName = fullName ? fullName.split(/\s+/)[0] : (email ? email.split('@')[0] : 'Jogador');
     var nick = (fullName || shortName).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 24);
@@ -87,13 +126,15 @@
     var avatar = typeof meta.avatar_url === 'string' && /^https:\/\//.test(meta.avatar_url)
       ? meta.avatar_url
       : (typeof meta.picture === 'string' && /^https:\/\//.test(meta.picture) ? meta.picture : '');
+    var provider = (user.app_metadata && user.app_metadata.provider) || 'email';
     return {
       id: user.id,
       fullName: fullName || shortName,
-      shortName: shortName.slice(0, 16),
+      shortName: shortName.slice(0, 14),
       email: email,
       nick: nick,
       avatar: avatar,
+      provider: provider === 'google' ? 'Google' : 'E-mail',
       initial: (shortName[0] || 'J').toUpperCase()
     };
   }
@@ -134,15 +175,7 @@
     return mount;
   }
 
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function render() {
+  function renderHeaderButton() {
     var mount = ensureMount();
     if (!mount) return;
 
@@ -154,14 +187,14 @@
 
       mount.innerHTML =
         '<div class="aliga-auth-profile">' +
-          '<button type="button" class="aliga-auth-userbtn" aria-expanded="' + (state.menuOpen ? 'true' : 'false') + '" aria-label="Conta Google">' +
+          '<button type="button" class="aliga-auth-userbtn" aria-expanded="' + (state.menuOpen ? 'true' : 'false') + '" aria-label="Minha conta">' +
             avatarHtml +
             '<span class="aliga-auth-username">' + escapeHtml(info.shortName) + '</span>' +
           '</button>' +
           (state.menuOpen
             ? '<div class="aliga-auth-dropdown" role="menu">' +
                 '<div class="aliga-auth-dropdown-head">' +
-                  '<div class="aliga-auth-dropdown-name">' + escapeHtml(info.fullName) + '</div>' +
+                  '<div class="aliga-auth-dropdown-name">' + escapeHtml(info.fullName) + ' <span class="aliga-auth-prov">' + escapeHtml(info.provider) + '</span></div>' +
                   '<div class="aliga-auth-dropdown-email">' + escapeHtml(info.email) + '</div>' +
                 '</div>' +
                 '<button type="button" class="aliga-auth-logout" role="menuitem">Sair da conta</button>' +
@@ -174,7 +207,7 @@
         userBtn.addEventListener('click', function (ev) {
           ev.stopPropagation();
           state.menuOpen = !state.menuOpen;
-          render();
+          renderHeaderButton();
         });
       }
       var logoutBtn = mount.querySelector('.aliga-auth-logout');
@@ -188,24 +221,237 @@
     }
 
     mount.innerHTML =
-      '<button type="button" class="aliga-google-btn"' + (state.busy ? ' disabled' : '') + ' aria-label="Entrar com Google">' +
-        GOOGLE_SVG +
-        '<span class="aliga-google-label-full">' + (state.busy ? 'Conectando...' : 'Entrar com Google') + '</span>' +
-        '<span class="aliga-google-label-short">' + (state.busy ? '...' : 'Entrar') + '</span>' +
+      '<button type="button" class="aliga-google-btn aliga-login-trigger" aria-label="Entrar na conta A Liga">' +
+        USER_SVG +
+        '<span class="aliga-google-label-full">Entrar</span>' +
+        '<span class="aliga-google-label-short">Entrar</span>' +
       '</button>';
 
-    var btn = mount.querySelector('.aliga-google-btn');
+    var btn = mount.querySelector('.aliga-login-trigger');
     if (btn) {
       btn.addEventListener('click', function () {
-        signInWithGoogle();
+        openAuthModal('login');
       });
     }
+  }
+
+  /* ---------- Unified Email + Google Auth Modal ---------- */
+  function openAuthModal(tab) {
+    state.tab = tab || 'login';
+    state.feedback = null;
+    state.modalOpen = true;
+    state.menuOpen = false;
+    if (!state.modalEl) {
+      state.modalEl = document.createElement('div');
+      state.modalEl.className = 'aliga-modal-backdrop aliga-auth-backdrop';
+      state.modalEl.hidden = true;
+      state.modalEl.addEventListener('click', function (ev) {
+        if (ev.target === state.modalEl) closeAuthModal();
+      });
+      document.body.appendChild(state.modalEl);
+    }
+    renderAuthModal();
+    state.modalEl.hidden = false;
+  }
+
+  function closeAuthModal() {
+    state.modalOpen = false;
+    state.busy = false;
+    if (state.modalEl) state.modalEl.hidden = true;
+  }
+
+  function renderAuthModal() {
+    if (!state.modalEl) return;
+    var isLogin = state.tab === 'login';
+    var isSignup = state.tab === 'signup';
+    var isReset = state.tab === 'reset';
+
+    var feedbackHtml = state.feedback
+      ? '<div class="aliga-auth-alert ' + (state.feedback.type === 'success' ? 'is-ok' : 'is-err') + '" role="alert">' + escapeHtml(state.feedback.text) + '</div>'
+      : '';
+
+    var formHtml = '';
+    if (isReset) {
+      formHtml =
+        '<form class="aliga-auth-form" id="aliga-auth-form">' +
+          '<p class="aliga-auth-hint">Informe seu e-mail cadastrado para receber o link de redefinição de senha.</p>' +
+          '<label class="aliga-field"><span>E-mail</span><input type="email" name="email" required autocomplete="email" placeholder="voce@email.com" /></label>' +
+          feedbackHtml +
+          '<button type="submit" class="aliga-auth-submit"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Enviando...' : 'Enviar link de recuperação') + '</button>' +
+          '<button type="button" class="aliga-auth-link" data-switch="login">← Voltar para Entrar</button>' +
+        '</form>';
+    } else if (isSignup) {
+      formHtml =
+        '<form class="aliga-auth-form" id="aliga-auth-form">' +
+          '<label class="aliga-field"><span>Apelido no Ranking</span><input type="text" name="nickname" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Ex: Malta10" /></label>' +
+          '<label class="aliga-field"><span>E-mail</span><input type="email" name="email" required autocomplete="email" placeholder="voce@email.com" /></label>' +
+          '<label class="aliga-field"><span>Senha (mín. 6 caracteres)</span><input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Crie uma senha" /></label>' +
+          feedbackHtml +
+          '<button type="submit" class="aliga-auth-submit"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Criando conta...' : 'Criar conta com E-mail') + '</button>' +
+        '</form>';
+    } else {
+      formHtml =
+        '<form class="aliga-auth-form" id="aliga-auth-form">' +
+          '<label class="aliga-field"><span>E-mail</span><input type="email" name="email" required autocomplete="email" placeholder="voce@email.com" /></label>' +
+          '<label class="aliga-field"><span>Senha</span><input type="password" name="password" required minlength="6" autocomplete="current-password" placeholder="Sua senha" /></label>' +
+          feedbackHtml +
+          '<button type="submit" class="aliga-auth-submit"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Entrando...' : 'Entrar com E-mail') + '</button>' +
+          '<button type="button" class="aliga-auth-link" data-switch="reset">Esqueci minha senha</button>' +
+        '</form>';
+    }
+
+    state.modalEl.innerHTML =
+      '<div class="aliga-modal-box aliga-auth-box" role="dialog" aria-modal="true" aria-label="Entrar em A Liga">' +
+        '<div class="aliga-modal-head">' +
+          '<div>' +
+            '<p class="aliga-modal-kicker">Conta A Liga · Supabase</p>' +
+            '<h2 class="aliga-modal-title">' + (isSignup ? 'Criar Conta' : (isReset ? 'Recuperar Senha' : 'Entrar no Jogo')) + '</h2>' +
+          '</div>' +
+          '<button type="button" class="aliga-modal-close" aria-label="Fechar">&times;</button>' +
+        '</div>' +
+        '<div class="aliga-auth-body">' +
+          '<button type="button" class="aliga-auth-google-full" id="aliga-google-oauth-btn"' + (state.busy ? ' disabled' : '') + '>' +
+            GOOGLE_SVG +
+            '<span>' + (state.busy ? 'Conectando...' : 'Continuar com Google (Gmail)') + '</span>' +
+          '</button>' +
+          '<div class="aliga-auth-divider"><span>ou use seu e-mail</span></div>' +
+          (!isReset
+            ? '<div class="aliga-auth-tabs" role="tablist">' +
+                '<button type="button" role="tab" aria-selected="' + (isLogin ? 'true' : 'false') + '" class="aliga-auth-tab' + (isLogin ? ' is-active' : '') + '" data-switch="login">Entrar</button>' +
+                '<button type="button" role="tab" aria-selected="' + (isSignup ? 'true' : 'false') + '" class="aliga-auth-tab' + (isSignup ? ' is-active' : '') + '" data-switch="signup">Criar conta</button>' +
+              '</div>'
+            : '') +
+          formHtml +
+        '</div>' +
+      '</div>';
+
+    var closeBtn = state.modalEl.querySelector('.aliga-modal-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeAuthModal);
+
+    var gBtn = state.modalEl.querySelector('#aliga-google-oauth-btn');
+    if (gBtn) gBtn.addEventListener('click', signInWithGoogle);
+
+    var switchBtns = state.modalEl.querySelectorAll('[data-switch]');
+    for (var i = 0; i < switchBtns.length; i++) {
+      switchBtns[i].addEventListener('click', function (ev) {
+        state.tab = ev.currentTarget.getAttribute('data-switch') || 'login';
+        state.feedback = null;
+        renderAuthModal();
+      });
+    }
+
+    var form = state.modalEl.querySelector('#aliga-auth-form');
+    if (form) form.addEventListener('submit', handleEmailSubmit);
+  }
+
+  function handleEmailSubmit(ev) {
+    ev.preventDefault();
+    if (!state.client || state.busy) return;
+    var fd = new FormData(ev.currentTarget);
+    var email = String(fd.get('email') || '').trim();
+    var password = String(fd.get('password') || '');
+    var nickname = String(fd.get('nickname') || '').trim();
+
+    if (!email || email.indexOf('@') < 1) {
+      state.feedback = { type: 'error', text: 'Digite um e-mail válido.' };
+      renderAuthModal();
+      return;
+    }
+
+    state.busy = true;
+    state.feedback = null;
+    renderAuthModal();
+
+    if (state.tab === 'reset') {
+      state.client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/juegos/simulador-carrera'
+      }).then(function (res) {
+        state.busy = false;
+        if (res && res.error) {
+          state.feedback = { type: 'error', text: translateAuthError(res.error.message) };
+        } else {
+          state.feedback = { type: 'success', text: 'Link de recuperação enviado! Confira sua caixa de entrada e o spam.' };
+        }
+        renderAuthModal();
+      }).catch(function () {
+        state.busy = false;
+        state.feedback = { type: 'error', text: 'Erro ao enviar e-mail de recuperação.' };
+        renderAuthModal();
+      });
+      return;
+    }
+
+    if (password.length < 6) {
+      state.busy = false;
+      state.feedback = { type: 'error', text: 'A senha deve ter pelo menos 6 caracteres.' };
+      renderAuthModal();
+      return;
+    }
+
+    if (state.tab === 'signup') {
+      var opts = { emailRedirectTo: window.location.origin + '/juegos/simulador-carrera' };
+      if (nickname.length >= 2) opts.data = { full_name: nickname.slice(0, 24) };
+
+      state.client.auth.signUp({ email: email, password: password, options: opts })
+        .then(function (res) {
+          state.busy = false;
+          if (res && res.error) {
+            state.feedback = { type: 'error', text: translateAuthError(res.error.message) };
+            renderAuthModal();
+            return;
+          }
+          if (res && res.data && res.data.session && res.data.session.user) {
+            state.user = res.data.session.user;
+            syncRankingNickname(state.user);
+            closeAuthModal();
+            renderHeaderButton();
+            showToast('Conta criada e conectada com sucesso!');
+          } else {
+            state.feedback = {
+              type: 'success',
+              text: 'Conta criada! Enviamos um link de confirmação para ' + email + '. Confirme seu e-mail para entrar.'
+            };
+            renderAuthModal();
+          }
+        })
+        .catch(function () {
+          state.busy = false;
+          state.feedback = { type: 'error', text: 'Erro ao criar conta agora.' };
+          renderAuthModal();
+        });
+      return;
+    }
+
+    // Login with email & password
+    state.client.auth.signInWithPassword({ email: email, password: password })
+      .then(function (res) {
+        state.busy = false;
+        if (res && res.error) {
+          state.feedback = { type: 'error', text: translateAuthError(res.error.message) };
+          renderAuthModal();
+          return;
+        }
+        if (res && res.data && res.data.user) {
+          state.user = res.data.user;
+          syncRankingNickname(state.user);
+          closeAuthModal();
+          renderHeaderButton();
+          var info = getUserDisplay(state.user);
+          showToast('Conectado como ' + (info ? info.email : email) + '!');
+        }
+      })
+      .catch(function () {
+        state.busy = false;
+        state.feedback = { type: 'error', text: 'Erro de conexão ao tentar entrar.' };
+        renderAuthModal();
+      });
   }
 
   function signInWithGoogle() {
     if (!state.client || state.busy) return;
     state.busy = true;
-    render();
+    state.feedback = null;
+    if (state.modalOpen) renderAuthModal();
     var redirectTo = window.location.origin + '/juegos/simulador-carrera';
     state.client.auth.signInWithOAuth({
       provider: 'google',
@@ -216,18 +462,14 @@
     }).then(function (res) {
       if (res && res.error) {
         state.busy = false;
-        render();
-        var msg = String(res.error.message || '');
-        if (/not enabled|unsupported provider/i.test(msg)) {
-          showToast('Ative o provedor Google no painel da Supabase para concluir o login com Gmail.', true);
-        } else {
-          showToast('Não foi possível iniciar o login com Google agora.', true);
-        }
+        state.feedback = { type: 'error', text: translateAuthError(res.error.message) };
+        if (state.modalOpen) renderAuthModal();
+        else showToast(state.feedback.text, true);
       }
     }).catch(function () {
       state.busy = false;
-      render();
-      showToast('Erro ao conectar com o login Google.', true);
+      state.feedback = { type: 'error', text: 'Erro ao conectar com o Google.' };
+      if (state.modalOpen) renderAuthModal();
     });
   }
 
@@ -236,10 +478,10 @@
     state.menuOpen = false;
     state.client.auth.signOut().then(function () {
       state.user = null;
-      render();
-      showToast('Você saiu da sua conta Google.');
+      renderHeaderButton();
+      showToast('Você saiu da sua conta.');
     }).catch(function () {
-      render();
+      renderHeaderButton();
     });
   }
 
@@ -247,8 +489,12 @@
     if (!state.menuOpen) return;
     if (state.mountEl && !state.mountEl.contains(ev.target)) {
       state.menuOpen = false;
-      render();
+      renderHeaderButton();
     }
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && state.modalOpen) closeAuthModal();
   });
 
   function init() {
@@ -270,7 +516,7 @@
           state.loading = false;
           state.user = res && res.data && res.data.session ? res.data.session.user : null;
           if (state.user) syncRankingNickname(state.user);
-          render();
+          renderHeaderButton();
 
           state.client.auth.onAuthStateChange(function (event, session) {
             var nextUser = session && session.user ? session.user : null;
@@ -279,12 +525,13 @@
             state.busy = false;
             if (state.user) {
               syncRankingNickname(state.user);
+              if (state.modalOpen) closeAuthModal();
               if (event === 'SIGNED_IN' && changed) {
                 var info = getUserDisplay(state.user);
-                showToast('Conectado como ' + (info ? info.email || info.fullName : 'Google') + '!');
+                showToast('Conectado como ' + (info ? info.email || info.fullName : 'Jogador') + '!');
               }
             }
-            render();
+            renderHeaderButton();
           });
         });
       })
@@ -292,7 +539,6 @@
         state.loading = false;
       });
 
-    // Re-attach if React re-renders the header
     var authScheduled = false;
     var observer = new MutationObserver(function () {
       if (authScheduled) return;
@@ -304,7 +550,7 @@
         var root = slot.querySelector('.aliga-auth-root');
         var tools = slot.querySelector('.aliga-header-tools');
         if (!root) {
-          render();
+          renderHeaderButton();
         } else if (tools && root.parentElement !== tools) {
           tools.appendChild(root);
         }
@@ -316,6 +562,8 @@
   window.__aligaAuth = {
     getUser: function () { return state.user; },
     getProfile: function () { return getUserDisplay(state.user); },
+    openModal: openAuthModal,
+    closeModal: closeAuthModal,
     signInWithGoogle: signInWithGoogle,
     signOut: signOut
   };
