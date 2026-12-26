@@ -867,10 +867,12 @@
     return /duplicate key/i.test(String((err && err.message) || ''));
   }
   function findReplayAnchor(summaryEl) {
-    var divs = summaryEl.querySelectorAll('div');
-    for (var i = 0; i < divs.length; i++) {
-      var d = divs[i];
-      if (d.querySelector && d.querySelector('button') && /(?:jogar novamente|volver a jugar|play again)/i.test((d.textContent || ''))) return d;
+    var btns = summaryEl.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (/(?:jogar novamente|volver a jugar|play again)/i.test((b.textContent || ''))) {
+        return b.parentElement || b;
+      }
     }
     return null;
   }
