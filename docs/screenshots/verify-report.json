@@ -1,0 +1,80 @@
+{
+  "when": "2026-12-26T16:35:20.794Z",
+  "steps": [
+    "Assinar com Defensores de Belgrano Federal A · ARG",
+    "Assinar com Gimnasia (LP) Liga Profesional · ARG",
+    "Assinar com Atlético Tucumán Liga Profesional · ARG",
+    "Aceitar +2 OVR (confiança) 70% Infecciona 30%",
+    "Assinar com Cagliari Serie A · ITA",
+    "Mudar de seleção Chile ? Você representa uma nova seleção",
+    "Assinar com Strasbourg Ligue 1 · FRA",
+    "Ser mentor dele Mais chances de títulos Seu papel e seus minutos diminuem",
+    "Assinar com Burnley Championship · ENG",
+    "Assinar com FC Basel Super League · SUI",
+    "Seguir o plano +3 OVR 60% -2 OVR 40%",
+    "Assinar com KVC Westerlo Pro League · BEL"
+  ],
+  "checks": [
+    {
+      "name": "intro em português",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "troca de idioma para espanhol",
+      "ok": true,
+      "detail": "Construí tu carrera futbolística"
+    },
+    {
+      "name": "troca de idioma de volta para português",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tela de oferta de base com 3 clubes",
+      "ok": true,
+      "detail": "3 ofertas"
+    },
+    {
+      "name": "modal de conquistas com imagens carregadas",
+      "ok": true,
+      "detail": "20/20 imagens"
+    },
+    {
+      "name": "carreira simulada até o fim",
+      "ok": true,
+      "detail": "12 decisões clicadas"
+    },
+    {
+      "name": "resumo da carreira abre",
+      "ok": true,
+      "detail": "estatísticas, clubes e botão Jogar novamente presentes"
+    },
+    {
+      "name": "jogar novamente volta para a identidade",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nenhuma imagem quebrada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nenhum recurso local com erro HTTP",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nenhum erro de página",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "brokenImages": [],
+  "badLocal": [],
+  "pageErrors": [],
+  "externalBlocked": [
+    "https://accounts.google.com"
+  ]
+}

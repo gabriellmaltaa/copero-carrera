@@ -1,0 +1,1 @@
+import{g as s,R as g}from"./index-CRPwVGAk.js";import{g as a,a as i}from"./blog-api-Cbc9IC4Y.js";const r=s(g.stable),c=s(g.stable);function P(t){const o=t?.page??1,e=t?.limit??15;return r.get(JSON.stringify([o,e]),()=>a({page:o,limit:e}))}function m(t){return c.get(t,()=>i(t))}export{m as a,P as g};

@@ -1,0 +1,1043 @@
+/* Ranking online em tempo real do Simulador de Carreira (Copero).
+ * - Sem configuração (url/anonKey ausentes ou enabled=false), a UI mostra
+ *   "ranking não ativado" e o jogo continua funcionando offline.
+ * - Quando configurado (npm run db:provision), usa Supabase (PostgREST + Realtime).
+ * - A nota (score) segue a mesma fórmula do Postgres (coluna gerada em supabase/schema.sql).
+ */
+(function () {
+  'use strict';
+  if (window.__coperoRanking) return;
+
+  var CONFIG_URL = '/ranking/ranking-config.json';
+  var SUPABASE_SCRIPT = '/ranking/supabase.js';
+  var LS_NICK = 'copero:ranking:nickname:v1';
+  var LS_SUBS = 'copero:ranking:submissions:v1';
+  var LS_LANG = 'copero:minigames:career-simulator:language:v1';
+  var DEFAULT_TABLE = 'career_leaderboard';
+  var ROW_COLUMNS = 'id,created_at,nickname,country_code,position,role,overall,games,goals,assists,clean_sheets,national_caps,national_goals,national_assists,national_clean_sheets,titles,awards,score,career_key';
+
+  // ---------- i18n ----------
+  var STR = {
+    pt: {
+      fab: 'Ranking',
+      modalTitle: 'Ranking da carreira',
+      eyebrowLive: 'Ao vivo',
+      eyebrowWait: 'Conectando',
+      eyebrowOff: 'Ranking online',
+      loading: 'Carregando ranking...',
+      emptyTitle: 'Nenhuma carreira publicada ainda',
+      emptyText: 'Jogue uma carreira e publique a nota no resumo do jogador.',
+      errorTitle: 'Não foi possível carregar o ranking',
+      errorText: 'Verifique a conexão e tente novamente.',
+      retry: 'Tentar novamente',
+      disabledTitle: 'Ranking online não ativado',
+      disabledText: 'Configure o Supabase (npm run db:provision) para ativar o ranking em tempo real.',
+      close: 'Fechar',
+      you: 'Você',
+      statGames: 'jogos', statGoals: 'gols', statAst: 'assist.', statCS: 'SG', statGC: 'GC', statTitles: 'títulos', statAwards: 'prêmios',
+      subLine: 'OVR {ovr} · {position} · {stats}',
+      newRow: 'Nova carreira no ranking: {nick} · {score} pts',
+      footNote: 'Nota = overall×20 + jogos + gols×5 + assist.×2 + gols/assist. da seleção + títulos×150 + prêmios×300. Goleiros pontuam por jogos sem sofrer gol.',
+      cardTitle: 'Ranking online',
+      nickPlaceholder: 'Apelido (2 a 24 letras)',
+      submit: 'Publicar no ranking',
+      submitting: 'Publicando...',
+      viewRanking: 'Ver ranking',
+      already: 'Esta carreira já foi publicada',
+      alreadyMsg: 'Esta carreira já consta no ranking.',
+      nickInvalid: 'Use um apelido de 2 a 24 caracteres.',
+      publishError: 'Não foi possível publicar agora. Tente novamente.',
+      pubMsg: 'Carreira publicada!'
+    },
+    es: {
+      fab: 'Ranking',
+      modalTitle: 'Ranking de carrera',
+      eyebrowLive: 'En vivo',
+      eyebrowWait: 'Conectando',
+      eyebrowOff: 'Ranking online',
+      loading: 'Cargando ranking...',
+      emptyTitle: 'Aún no hay carreras publicadas',
+      emptyText: 'Jue una carrera y publique la nota en el resumen del jugador.',
+      errorTitle: 'No se pudo cargar el ranking',
+      errorText: 'Revise la conexión e intente de nuevo.',
+      retry: 'Reintentar',
+      disabledTitle: 'Ranking online no activado',
+      disabledText: 'Configure Supabase (npm run db:provision) para activar el ranking en tiempo real.',
+      close: 'Cerrar',
+      you: 'Tú',
+      statGames: 'partidos', statGoals: 'goles', statAst: 'asist.', statCS: 'VI', statGC: 'GC', statTitles: 'títulos', statAwards: 'premios',
+      subLine: 'OVR {ovr} · {position} · {stats}',
+      newRow: 'Nueva carrera en el ranking: {nick} · {score} pts',
+      footNote: 'Nota = overall×20 + partidos + goles×5 + asist.×2 + goles/asist. de la selección + títulos×150 + premios×300. Arqueros puntúan por partidos sin recibir gol.',
+      cardTitle: 'Ranking online',
+      nickPlaceholder: 'Apodo (2 a 24 letras)',
+      submit: 'Publicar en el ranking',
+      submitting: 'Publicando...',
+      viewRanking: 'Ver ranking',
+      already: 'Esta carrera ya fue publicada',
+      alreadyMsg: 'Esta carrera ya consta en el ranking.',
+      nickInvalid: 'Use un apodo de 2 a 24 caracteres.',
+      publishError: 'No se pudo publicar ahora. Inténtalo de nuevo.',
+      pubMsg: '¡Carrera publicada!'
+    },
+    en: {
+      fab: 'Ranking',
+      modalTitle: 'Career leaderboard',
+      eyebrowLive: 'Live',
+      eyebrowWait: 'Connecting',
+      eyebrowOff: 'Ranking online',
+      loading: 'Loading leaderboard...',
+      emptyTitle: 'No careers published yet',
+      emptyText: 'Play a career and publish the score in the player summary.',
+      errorTitle: 'Could not load the leaderboard',
+      errorText: 'Check the connection and try again.',
+      retry: 'Retry',
+      disabledTitle: 'Ranking online not activated',
+      disabledText: 'Configure Supabase (npm run db:provision) to activate the real-time ranking.',
+      close: 'Close',
+      you: 'You',
+      statGames: 'apps', statGoals: 'goals', statAst: 'assists', statCS: 'CS', statGC: 'GA', statTitles: 'titles', statAwards: 'awards',
+      subLine: 'OVR {ovr} · {position} · {stats}',
+      newRow: 'New career on the leaderboard: {nick} · {score} pts',
+      footNote: 'Score = overall×20 + games + goals×5 + assists×2 + national goals/assists + titles×150 + awards×300. Goalkeepers count games without conceding.',
+      cardTitle: 'Ranking online',
+      nickPlaceholder: 'Nickname (2 to 24 chars)',
+      submit: 'Publish to the ranking',
+      submitting: 'Publishing...',
+      viewRanking: 'View ranking',
+      already: 'This career was already published',
+      alreadyMsg: 'This career is already on the leaderboard.',
+      nickInvalid: 'Use a nickname of 2 to 24 characters.',
+      publishError: 'Could not publish now. Try again.',
+      pubMsg: 'Career published!'
+    }
+  };
+
+  // ---------- i18n helpers ----------
+  var currentLang = 'pt';
+  function initLang() {
+    currentLang = 'pt';
+    try {
+      var v = localStorage.getItem(LS_LANG);
+      if (typeof v === 'string' && STR[v] && ['pt', 'es', 'en'].indexOf(v) >= 0) currentLang = v;
+      else if (typeof navigator !== 'undefined' && navigator.language) {
+        var n = String(navigator.language).toLowerCase();
+        if (n.indexOf('es') === 0) currentLang = 'es';
+        else if (n.indexOf('en') === 0) currentLang = 'en';
+      }
+    } catch (e) {}
+  }
+  initLang();
+  function t(key) { return STR[currentLang] ? STR[currentLang][key] : undefined; }
+  function tFmt(key, ctx) {
+    var v = t(key);
+    if (typeof v !== 'function') return v;
+    try { return v(ctx || {}); } catch (e) { return ''; }
+  }
+
+  // ---------- posição (código interno) ----------
+  var POSITION_CODE_LABELS = {
+    LW: ['EI', 'LW', 'PE'],
+    ST: ['DC', 'ST', 'CA'],
+    RW: ['ED', 'RW', 'PD'],
+    LM: ['MI', 'LM', 'ME'],
+    CAM: ['MCO', 'CAM', 'MEI'],
+    RM: ['MD', 'RM', 'MD'],
+    CM: ['MC', 'MC', 'MC'],
+    LB: ['LI', 'LB', 'LE'],
+    RB: ['LD', 'RB', 'LD'],
+    CDM: ['MCD', 'CDM', 'VOL'],
+    CB: ['DFC', 'CB', 'ZAG'],
+    GK: ['POR', 'GK', 'GOL']
+  };
+  var POSITION_FROM_LABEL = {};
+  for (var code in POSITION_CODE_LABELS) {
+    var labels = POSITION_CODE_LABELS[code] || [];
+    for (var i = 0; i < labels.length; i++) POSITION_FROM_LABEL[labels[i].toUpperCase()] = code;
+  }
+  function positionLabel(code) {
+    if (!code || code === 'OUT' || !POSITION_CODE_LABELS[code]) return code || '-';
+    var arr = POSITION_CODE_LABELS[code] || [];
+    var idx = (currentLang === 'en') ? 1 : (currentLang === 'es') ? 0 : 2;
+    return arr[idx] || code;
+  }
+  // ---------- parsing do resumo da carreira ----------
+  function numValue(text) {
+    if (text === null || text === undefined) return null;
+    var m = /^\s*-?\d+/.exec(String(text));
+    return m ? parseInt(m[0], 10) : null;
+  }
+  function statsGridValues(scope) {
+    if (!scope || !scope.querySelectorAll) return [0, 0, 0];
+    var grids = scope.querySelectorAll('div.grid.grid-cols-3');
+    if (!grids || !grids.length) return [0, 0, 0];
+    var grid = grids[0];
+    var vals = [0, 0, 0];
+    var kids = Array.prototype.slice.call(grid.children).filter(function (el) { return el && el.tagName === 'DIV'; });
+    for (var i = 0; i < Math.min(kids.length, 3); i++) {
+      var spans = kids[i] ? kids[i].querySelectorAll('span') : [];
+      if (!spans.length) continue;
+      var n = numValue(spans[spans.length - 1].textContent);
+      if (n !== null) vals[i] = n;
+    }
+    return vals;
+  }
+  function detectRole(scope) {
+    if (!scope || !scope.querySelector) return 'outfield';
+    var el = scope.querySelector('span.bg-amber-500, span.bg-blue-500, span.bg-emerald-500, span.bg-purple-500, span.bg-rose-500');
+    if (!el) return 'outfield';
+    var cls = el.className || '';
+    if (cls.indexOf('bg-amber-500') >= 0) return 'goalkeeper';
+    if (cls.indexOf('bg-blue-500') >= 0) return 'defensive';
+    if (cls.indexOf('bg-emerald-500') >= 0) return 'support';
+    if (cls.indexOf('bg-purple-500') >= 0) return 'creator';
+    if (cls.indexOf('bg-rose-500') >= 0) return 'attacker';
+    return 'outfield';
+  }
+  function extractCareer(rootEl) {
+    var root = rootEl;
+    if (!root) {
+      if (typeof document !== 'undefined' && document.querySelector) root = document.querySelector('[data-career-phase="summary"]');
+    }
+    if (!root || !root.querySelector) return null;
+    var header = root.querySelector('header');
+    if (!header) return null;
+    var sections = Array.prototype.filter.call(header.children, function (el) { return el && el.tagName === 'SECTION'; });
+    if (sections.length < 3) return null;
+    var player = sections[0];
+    var national = sections[1];
+    var awardsSec = sections[2];
+
+    var h1 = player.querySelector('h1');
+    var surname = ((h1 ? (h1.getAttribute('title') || h1.textContent) : '')) || '';
+    surname = String(surname).trim();
+
+    var role = detectRole(player);
+    var posText = '';
+    var roleEl = player.querySelector('span.bg-amber-500, span.bg-blue-500, span.bg-emerald-500, span.bg-purple-500, span.bg-rose-500');
+    if (roleEl) posText = (roleEl.textContent || '').trim().toUpperCase();
+    var position = POSITION_FROM_LABEL[posText] || 'OUT';
+    var isGK = (role === 'goalkeeper');
+
+    // overall (OVR)
+    var overall = 0;
+    var ovrLabel = null;
+    var ovrSpans = player.querySelectorAll('span');
+    for (var oi = 0; oi < ovrSpans.length; oi++) {
+      if ((ovrSpans[oi].textContent || '').trim() === 'OVR') { ovrLabel = ovrSpans[oi]; break; }
+    }
+    if (ovrLabel) {
+      var pEl = ovrLabel.parentElement;
+      if (pEl) {
+        var pSpans = pEl.querySelectorAll('span');
+        if (pSpans.length) {
+          var n = numValue(pSpans[pSpans.length - 1].textContent);
+          if (n !== null) overall = n;
+        }
+      }
+    }
+
+    // clubes
+    var clubEls = root.querySelectorAll('article');
+    var clubs = [];
+    var clubGames = 0, clubGoals = 0, clubAssists = 0, clubClean = 0, clubTitles = 0;
+    for (var ci = 0; ci < clubEls.length; ci++) {
+      var club = clubEls[ci];
+      var h3 = club.querySelector('h3');
+      var shortName = h3 ? (h3.textContent || '').trim() : '';
+      var fullName = h3 ? (h3.getAttribute('title') || shortName) : shortName;
+      var cStats = statsGridValues(club);
+      var cGames = cStats[0] || 0;
+      var cGoals = isGK ? 0 : (cStats[1] || 0);
+      var cAssists = isGK ? 0 : (cStats[2] || 0);
+      var cClean = isGK ? (cStats[1] || 0) : 0;
+      var cConceded = isGK ? (cStats[2] || 0) : 0;
+      var cTitles = club.querySelectorAll('img[title]').length;
+      clubs.push({ shortName: shortName, fullName: fullName, games: cGames, goals: cGoals, assists: cAssists, cleanSheets: cClean, goalsConceded: cConceded, titles: cTitles });
+      clubGames += cGames;
+      if (!isGK) { clubGoals += cGoals; clubAssists += cAssists; }
+      else { clubClean += cClean; }
+      clubTitles += cTitles;
+    }
+
+    // seleção
+    var flagImg = national.querySelector('img[src*="/flags/4x3/"]');
+    var countryCode = null;
+    if (flagImg) {
+      var src = flagImg.getAttribute('src') || '';
+      var m2 = /\/flags\/4x3\/([^/?#]+)/.exec(src);
+      if (m2) {
+        var fname = m2[1].replace(/\.[^.]+$/, '').toUpperCase();
+        if (/^[A-Z]{2}(-[A-Z]{2,3})?$/.test(fname)) countryCode = fname;
+      }
+    }
+    var countryP = national.querySelector('p');
+    var countryName = countryP ? (countryP.textContent || '').trim() : '';
+    var nStatsVals = statsGridValues(national);
+    var nCaps = nStatsVals[0] || 0;
+    var nTitles = national.querySelectorAll('img[title]').length;
+    var awardsCount = awardsSec.querySelectorAll('img[title]').length;
+
+    var games = clubGames + nCaps;
+    var goals = (isGK ? 0 : clubGoals) + (isGK ? 0 : (nStatsVals[1] || 0));
+    var assists = (isGK ? 0 : clubAssists) + (isGK ? 0 : (nStatsVals[2] || 0));
+    var cleanSheets = isGK ? (clubClean + (nStatsVals[1] || 0)) : 0;
+    var nationalCleanSheets = isGK ? (nStatsVals[1] || 0) : 0;
+    var nationalGoals = isGK ? 0 : (nStatsVals[1] || 0);
+    var nationalAssists = isGK ? 0 : (nStatsVals[2] || 0);
+    var titles = clubTitles + nTitles;
+
+    var c = {
+      nickname: null,
+      surname: surname,
+      summaryTitle: (player.querySelector('p') ? (player.querySelector('p').textContent || '').trim() : ''),
+      position: position,
+      role: isGK ? 'goalkeeper' : (role || 'outfield'),
+      overall: overall,
+      games: games,
+      goals: goals,
+      assists: assists,
+      clean_sheets: cleanSheets,
+      national_caps: nCaps,
+      national_goals: nationalGoals,
+      national_assists: nationalAssists,
+      national_clean_sheets: nationalCleanSheets,
+      titles: titles,
+      awards: awardsCount,
+      country_code: countryCode,
+      country_name: countryName,
+      clubs: clubs
+    };
+    c.score = scoreOf(c);
+    c.careerKey = careerKey(c);
+    return c;
+  }
+  // ---------- score (mesma fórmula do Postgres) ----------
+  function scoreOf(c) {
+    if (!c) return 0;
+    var isGK = (c.role === 'goalkeeper');
+    var s = (c.overall || 0) * 20 + (c.games || 0);
+    if (isGK) s += (c.clean_sheets || 0) * 4;
+    else s += (c.goals || 0) * 5 + (c.assists || 0) * 2;
+    s += (c.national_caps || 0);
+    if (isGK) s += (c.national_clean_sheets || 0) * 3;
+    else s += (c.national_goals || 0) * 5 + (c.national_assists || 0) * 2;
+    s += (c.titles || 0) * 150 + (c.awards || 0) * 300;
+    return s;
+  }
+  // ---------- career_key (hash determinístico, sem dados pessoais) ----------
+  function fnv1a(str, seed) {
+    var h = ((seed >>> 0) || 0x811c9dc5) >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+  function careerKey(c) {
+    if (!c) return '';
+    var clubsStr = (c.clubs || []).map(function (cl) {
+      return [cl.shortName, cl.games, cl.goals, cl.assists, cl.cleanSheets, cl.goalsConceded, cl.titles].join('|');
+    }).join(';');
+    var s = [c.surname || '', c.position || 'OUT', c.role || 'outfield', c.overall, c.games, c.goals, c.assists,
+      c.clean_sheets, c.national_caps, c.national_goals, c.national_assists, c.national_clean_sheets,
+      c.titles, c.awards, c.country_code || '', clubsStr].join('#');
+    return 'v1-' + fnv1a(s, 2166136261) + fnv1a(s + '::salt', 374761393);
+  }
+  // ---------- payload enviado ao Postgres ----------
+  function buildPayload(c, nickname) {
+    return {
+      nickname: nickname,
+      career_key: c.careerKey,
+      country_code: c.country_code || null,
+      position: c.position,
+      role: c.role,
+      overall: c.overall,
+      games: c.games,
+      goals: c.goals,
+      assists: c.assists,
+      clean_sheets: c.clean_sheets,
+      national_caps: c.national_caps,
+      national_goals: c.national_goals,
+      national_assists: c.national_assists,
+      national_clean_sheets: c.national_clean_sheets,
+      titles: c.titles,
+      awards: c.awards
+    };
+  }
+  function validateCareer(c) {
+    if (!c || !c.careerKey || typeof c.overall !== 'number' || c.overall < 1 || c.overall > 99) return 'invalid career';
+    if (!c.games || c.games < 0 || c.games > 3000) return 'invalid games';
+    if (c.goals < 0 || c.goals > 3000) return 'invalid goals';
+    if (c.assists < 0 || c.assists > 2000) return 'invalid assists';
+    if (c.clean_sheets < 0 || c.clean_sheets > 3000) return 'invalid clean_sheets';
+    if (c.national_caps < 0 || c.national_caps > 400) return 'invalid national_caps';
+    if (c.national_goals < 0 || c.national_goals > 500) return 'invalid national_goals';
+    if (c.national_assists < 0 || c.national_assists > 400) return 'invalid national_assists';
+    if (c.national_clean_sheets < 0 || c.national_clean_sheets > 400) return 'invalid national_clean_sheets';
+    if (c.titles < 0 || c.titles > 400) return 'invalid titles';
+    if (c.awards < 0 || c.awards > 100) return 'invalid awards';
+    if (c.role !== 'goalkeeper' && ((c.goals || 0) + (c.assists || 0)) < 0) return 'invalid';
+    return null;
+  }
+  // ---------- configuração ----------
+  var cfg = { url: '', anonKey: '', table: DEFAULT_TABLE, limit: 50, enabled: false };
+  var configPromise = null;
+  var runtime = { client: null, clientPromise: null, list: { rows: [], loading: false, error: null, live: 'off', channel: null }, modalOpen: false, cardSeq: 0 };
+  var scriptPromise = null;
+
+  function normalizeConfig(j) {
+    var url = (j && typeof j.url === 'string') ? j.url.trim().replace(/\/+$/, '') : '';
+    var anonKey = (j && typeof j.anonKey === 'string') ? j.anonKey.trim() : '';
+    var table = (j && typeof j.table === 'string' && /^[a-z_][a-z0-9_]{0,48}$/i.test(j.table)) ? j.table : DEFAULT_TABLE;
+    var limit = 50;
+    if (j && Number.isFinite(Number(j.limit))) limit = Math.max(1, Math.min(100, Math.round(Number(j.limit))));
+    var enabled = !!(j && j.enabled === true && url.length > 0 && /^https:\/\/[a-z0-9.-]+\.supabase\.co$/i.test(url) && anonKey.length > 20);
+    return { url: url, anonKey: anonKey, table: table, limit: limit, enabled: enabled };
+  }
+  function loadConfig() {
+    if (configPromise) return configPromise;
+    configPromise = fetch(CONFIG_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('config HTTP ' + r.status); return r.json(); })
+      .then(function (j) { cfg = normalizeConfig(j); return cfg; })
+      .catch(function () { cfg = normalizeConfig(null); return cfg; });
+    return configPromise;
+  }
+
+  // ---------- carregar supabase.js (uma vez, só quando necessário) ----------
+  function loadSupabaseScript() {
+    if (window.supabase && window.supabase.createClient) return Promise.resolve();
+    if (scriptPromise) return scriptPromise;
+    scriptPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = SUPABASE_SCRIPT;
+      s.async = true;
+      s.onload = function () {
+        if (window.supabase && window.supabase.createClient) resolve();
+        else reject(new Error('supabase.js inválido'));
+      };
+      s.onerror = function () { scriptPromise = null; reject(new Error('falha ao carregar supabase.js')); };
+      document.head.appendChild(s);
+    });
+    return scriptPromise;
+  }
+  function ensureClient() {
+    if (runtime.client) return Promise.resolve(runtime.client);
+    if (runtime.clientPromise) return runtime.clientPromise;
+    runtime.clientPromise = loadConfig().then(function (c) {
+      if (!c.enabled) throw new Error('ranking não configurado');
+      return loadSupabaseScript().then(function () {
+        if (!window.supabase || !window.supabase.createClient) throw new Error('supabase.js não carregado');
+        runtime.client = window.supabase.createClient(c.url, c.anonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+        return runtime.client;
+      });
+    }).catch(function (e) { runtime.clientPromise = null; throw e; });
+    return runtime.clientPromise;
+  }
+
+  // ---------- normalização de linhas ----------
+  function rowToCareer(raw) {
+    return {
+      role: raw.role || 'outfield',
+      overall: raw.overall || 0,
+      games: raw.games || 0,
+      goals: raw.goals || 0,
+      assists: raw.assists || 0,
+      clean_sheets: raw.clean_sheets || 0,
+      national_caps: raw.national_caps || 0,
+      national_goals: raw.national_goals || 0,
+      national_assists: raw.national_assists || 0,
+      national_clean_sheets: raw.national_clean_sheets || 0,
+      titles: raw.titles || 0,
+      awards: raw.awards || 0
+    };
+  }
+  function normalizeRow(raw) {
+    if (!raw) return null;
+    var career = rowToCareer(raw);
+    var score = (raw.score === undefined || raw.score === null) ? scoreOf(career) : Number(raw.score);
+    return {
+      id: raw.id,
+      created_at: raw.created_at || null,
+      nickname: raw.nickname || '',
+      country_code: raw.country_code || null,
+      position: raw.position || null,
+      role: career.role,
+      overall: career.overall,
+      games: career.games,
+      goals: career.goals,
+      assists: career.assists,
+      clean_sheets: career.clean_sheets,
+      national_caps: career.national_caps,
+      national_goals: career.national_goals,
+      national_assists: career.national_assists,
+      national_clean_sheets: career.national_clean_sheets,
+      titles: career.titles,
+      awards: career.awards,
+      score: score,
+      career_key: raw.career_key || null
+    };
+  }
+  function sortRows(rows) {
+    return rows.slice().sort(function (a, b) {
+      if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+      if ((a.created_at || '') < (b.created_at || '')) return -1;
+      if ((a.created_at || '') > (b.created_at || '')) return 1;
+      return 0;
+    });
+  }
+  function addRow(row) {
+    if (!row) return;
+    var rows = runtime.list.rows;
+    if (row.id !== undefined && row.id !== null) {
+      for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i].id === row.id) return;
+    }
+    rows.push(row);
+    runtime.list.rows = sortRows(rows);
+    if (runtime.list.rows.length > cfg.limit) runtime.list.rows = runtime.list.rows.slice(0, cfg.limit);
+  }
+  // ---------- queries ----------
+  function fetchRows() {
+    return ensureClient().then(function (client) {
+      return client.from(cfg.table).select(ROW_COLUMNS).order('score', { ascending: false }).order('created_at', { ascending: true }).limit(cfg.limit);
+    }).then(function (res) {
+      if (res && res.error) throw res.error;
+      var rows = (res && res.data ? res.data : []).map(normalizeRow).filter(Boolean);
+      for (var i = 0; i < rows.length; i++) addRow(rows[i]);
+      return runtime.list.rows.slice();
+    });
+  }
+  function fetchRank(score) {
+    return ensureClient().then(function (client) {
+      return client.from(cfg.table).select('id', { count: 'exact', head: true }).gt('score', score);
+    }).then(function (res) {
+      if (res && res.error) throw res.error;
+      var count = (res && res.count) ? res.count : 0;
+      return count + 1;
+    });
+  }
+  function insertCareer(payload) {
+    return ensureClient().then(function (client) {
+      return client.from(cfg.table).insert(payload).select(ROW_COLUMNS).single();
+    });
+  }
+  function findCareerByKey(key) {
+    return ensureClient().then(function (client) {
+      return client.from(cfg.table).select(ROW_COLUMNS).eq('career_key', key).limit(1);
+    }).then(function (res) {
+      if (res && res.error) throw res.error;
+      var rows = (res && res.data ? res.data : []).map(normalizeRow).filter(Boolean);
+      return rows.length ? rows[0] : null;
+    });
+  }
+  // ---------- Realtime ----------
+  function subscribeList() {
+    var st = runtime.list;
+    if (st.channel || !runtime.client || !cfg.enabled) return;
+    var channel = runtime.client.channel('copero-leaderboard-live');
+    channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: cfg.table }, function (payload) {
+      if (!payload || !payload.new) return;
+      var row = normalizeRow(payload.new);
+      if (!row) return;
+      var existed = false;
+      for (var i = 0; i < runtime.list.rows.length; i++) if (runtime.list.rows[i] && runtime.list.rows[i].id === row.id) { existed = true; break; }
+      if (!existed) {
+        addRow(row);
+        if (runtime.modalOpen) {
+          showToast(tFmt('newRow', { nick: row.nickname || '-', score: row.score }));
+          renderList();
+        }
+      }
+    });
+    channel.subscribe(function (status) {
+      st.live = (status === 'SUBSCRIBED') ? 'live' : 'wait';
+    });
+    st.channel = channel;
+  }
+  function unsubscribeList() {
+    var st = runtime.list;
+    if (st.channel && runtime.client) {
+      try { runtime.client.removeChannel(st.channel); } catch (e) {}
+    }
+    st.channel = null;
+    st.live = 'off';
+  }
+  // ---------- DOM estático ----------
+  var CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var TROPHY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>';
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  var FLAG_EMOJI = {
+    ENG: '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}',
+    SCT: '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E0067}',
+    WLS: '\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}',
+    NIR: '\u{1F3F4}\u{E0067}\u{E0062}\u{E006C}\u{E006E}'
+  };
+  function flagEmoji(code) {
+    if (!code) return '';
+    var c = String(code).toUpperCase();
+    if (FLAG_EMOJI[c]) return FLAG_EMOJI[c];
+    if (/^[A-Z]{2}$/.test(c)) return String.fromCodePoint(0x1F1E6 + (c.charCodeAt(0) - 65)) + String.fromCodePoint(0x1F1E6 + (c.charCodeAt(1) - 65));
+    return '';
+  }
+  function subText() {
+    var n = runtime.list.rows.length;
+    var word = (currentLang === 'en') ? (n === 1 ? 'career published' : 'careers published') : (currentLang === 'es') ? (n === 1 ? 'carera publicada' : 'carreras publicadas') : (n === 1 ? 'carreira publicada' : 'carreiras publicadas');
+    var tail = (currentLang === 'en') ? ' · updates in real time' : (currentLang === 'es') ? ' · en tiempo real' : ' · atualiza em tempo real';
+    return n + ' ' + word + tail;
+  }
+  function rankFor(row) {
+    if (!row) return 0;
+    var count = 0;
+    for (var i = 0; i < runtime.list.rows.length; i++) if ((runtime.list.rows[i].score || 0) > (row.score || 0)) count++;
+    return count + 1;
+  }
+
+  // ---------- modal ----------
+  var modalOverlay = null;
+  var modalEl = null;
+  var escHandler = null;
+  var toastTimer = null;
+
+  function modalSkeleton() {
+    if (modalOverlay) return modalOverlay;
+    var overlay = document.createElement('div');
+    overlay.className = 'cr-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('tabindex', '-1');
+    var modal = document.createElement('div');
+    modal.className = 'cr-modal';
+    modal.setAttribute('tabindex', '-1');
+    modal.innerHTML =
+      '<div class="cr-head">' +
+      '<button type="button" class="cr-iconbtn">' + CLOSE_SVG + '</button>' +
+      '<div><p class="cr-eyebrow"><span class="cr-livedot"></span> Ao vivo</p>' +
+      '<h2 class="cr-title">' + (t('modalTitle') || '') + '</h2>' +
+      '<div class="cr-sub">0 carreiras publicadas · atualiza em tempo real</div></div>' +
+      '</div>' +
+      '<div class="cr-body"><div class="cr-listwrap"><ul class="cr-list"></ul></div><div class="cr-toast" hidden></div></div>' +
+      '<div class="cr-foot"><div class="cr-footnote">' + (t('footNote') || '') + '</div></div>';
+    overlay.appendChild(modal);
+    modalOverlay = overlay;
+    modalEl = modal;
+    document.body.appendChild(overlay);
+    var closeBtn = modal.querySelector('.cr-iconbtn');
+    if (closeBtn) {
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('title', t('close'));
+      closeBtn.setAttribute('aria-label', t('close'));
+      closeBtn.addEventListener('click', closeModal);
+    }
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+    return overlay;
+  }
+  function setEyebrow() {
+    var modal = modalEl;
+    if (!modal) return;
+    var p = modal.querySelector('.cr-eyebrow');
+    if (!p) return;
+    var cls = runtime.list.live === 'live' ? 'cr-livedot is-live' : (runtime.list.live === 'wait' ? 'cr-livedot is-wait' : 'cr-livedot');
+    p.innerHTML = '<span class="' + cls + '"></span> ' + (t('eyebrow' + (runtime.list.live === 'live' ? 'Live' : (runtime.list.live === 'wait' ? 'Wait' : 'Off'))) || 'Ranking online');
+  }
+  function setSubText() {
+    var modal = modalEl;
+    if (!modal) return;
+    var s = modal.querySelector('.cr-sub');
+    if (s) s.textContent = subText();
+  }
+
+  function openModal() {
+    var overlay = modalSkeleton();
+    if (runtime.modalOpen) return;
+    runtime.modalOpen = true;
+    overlay.hidden = false;
+    document.documentElement.classList.add('cr-lock');
+    if (modalEl) modalEl.focus();
+    if (!escHandler) {
+      escHandler = function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeModal(); } };
+      document.addEventListener('keydown', escHandler, true);
+    }
+    if (cfg.enabled) refreshListWhenOpen();
+    else renderList();
+  }
+  function closeModal() {
+    if (!runtime.modalOpen) return;
+    runtime.modalOpen = false;
+    if (modalOverlay) modalOverlay.hidden = true;
+    document.documentElement.classList.remove('cr-lock');
+    if (escHandler) { document.removeEventListener('keydown', escHandler, true); escHandler = null; }
+    unsubscribeList();
+  }
+
+  // ---------- renderização da lista ----------
+  function renderState(text) {
+    var modal = modalEl;
+    if (!modal) return;
+    var wrap = modal.querySelector('.cr-listwrap');
+    if (!wrap) return;
+    var div = el('div', 'cr-state');
+    div.textContent = text;
+    wrap.innerHTML = '';
+    wrap.appendChild(div);
+  }
+  function renderStateDiv(texts) {
+    var div = el('div', 'cr-state');
+    div.textContent = texts[0] || '';
+    if (texts.length > 1) {
+      var p = el('div');
+      p.textContent = texts[1] || '';
+      div.appendChild(p);
+    }
+    return div;
+  }
+  function renderList() {
+    var modal = modalEl;
+    if (!modal) return;
+    var wrap = modal.querySelector('.cr-listwrap');
+    if (!wrap) return;
+    var toast = modal.querySelector('.cr-toast');
+    if (toast) { toast.hidden = true; toast.textContent = ''; }
+    setEyebrow();
+    setSubText();
+    wrap.innerHTML = '';
+    if (!cfg.enabled) {
+      wrap.appendChild(renderStateDiv([t('disabledTitle') || '', t('disabledText') || '']));
+      return;
+    }
+    if (runtime.list.loading) {
+      wrap.appendChild(renderStateDiv([t('loading') || '']));
+      return;
+    }
+    if (runtime.list.error) {
+      var dErr = el('div', 'cr-state');
+      dErr.textContent = t('errorTitle') || '';
+      var pErr = el('div');
+      pErr.textContent = t('errorText') || '';
+      dErr.appendChild(pErr);
+      var btnErr = el('button', 'cr-btn');
+      btnErr.type = 'button';
+      btnErr.textContent = t('retry') || 'Retry';
+      btnErr.addEventListener('click', function () { runtime.list.error = null; refreshListWhenOpen(); });
+      dErr.appendChild(btnErr);
+      wrap.appendChild(dErr);
+      return;
+    }
+    if (runtime.list.rows.length === 0) {
+      wrap.appendChild(renderStateDiv([t('emptyTitle') || '', t('emptyText') || '']));
+      return;
+    }
+    var ul = el('ul', 'cr-list');
+    for (var i = 0; i < runtime.list.rows.length; i++) {
+      var row = runtime.list.rows[i];
+      var isMe = !!(row.career_key && row.career_key === myCareerKey());
+      renderRow(ul, row, rankFor(row), isMe);
+    }
+    wrap.appendChild(ul);
+  }
+  function renderRow(list, row, rank, isMe) {
+    var li = el('li', 'cr-row');
+    li.setAttribute('data-rank', String(rank));
+    if (isMe) li.className += ' cr-row-me';
+    if (rank === 1 || rank === 2 || rank === 3) li.setAttribute('data-rank', String(rank));
+    var rankBox = el('div', 'cr-rank');
+    rankBox.textContent = String(rank);
+    li.appendChild(rankBox);
+    var who = el('div', 'cr-who');
+    var nickRow = el('div', 'cr-nick');
+    var flag = el('span', 'cr-flag');
+    flag.textContent = flagEmoji(row.country_code);
+    nickRow.appendChild(flag);
+    var nick = el('span', 'cr-nick-text');
+    nick.textContent = row.nickname || '(sem apelido)';
+    nickRow.appendChild(nick);
+    var posChip = el('span', 'cr-chip cr-chip-pos');
+    posChip.textContent = positionLabel(row.position) || '-';
+    nickRow.appendChild(posChip);
+    if (isMe) {
+      var meChip = el('span', 'cr-chip cr-chip-me');
+      meChip.textContent = t('you') || 'You';
+      nickRow.appendChild(meChip);
+    }
+    who.appendChild(nickRow);
+    var meta = el('div', 'cr-meta');
+    var s = STR[currentLang] || STR.pt;
+    var parts = [row.games + ' ' + s.statGames];
+    if (row.role === 'goalkeeper') parts.push(row.clean_sheets + ' ' + s.statCS);
+    else { parts.push(row.goals + ' ' + s.statGoals); parts.push(row.assists + ' ' + s.statAst); }
+    if (row.titles) parts.push(row.titles + ' ' + s.statTitles);
+    if (row.awards) parts.push(row.awards + ' ' + s.statAwards);
+    meta.textContent = parts.join(' · ');
+    who.appendChild(meta);
+    var scoreBox = el('div', 'cr-score');
+    var b = el('b');
+    b.textContent = String(row.score);
+    scoreBox.appendChild(b);
+    var small = el('small');
+    small.textContent = 'pts';
+    scoreBox.appendChild(small);
+    li.appendChild(who);
+    li.appendChild(scoreBox);
+    list.appendChild(li);
+  }
+  function showToast(msg) {
+    var modal = modalEl;
+    if (!modal) return;
+    var toast = modal.querySelector('.cr-toast');
+    if (!toast) return;
+    toast.hidden = false;
+    toast.textContent = msg || '';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 5000);
+  }
+
+  function myCareerKey() {
+    return (typeof myCareerKeyValue !== 'undefined' && myCareerKeyValue) ? myCareerKeyValue : null;
+  }
+  var myCareerKeyValue = null;
+  function setMyCareerKey(key) { myCareerKeyValue = key; }
+
+  // ---------- botão flutuante ----------
+  function createFab() {
+    if (document.querySelector('.cr-fab')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cr-fab';
+    btn.title = 'Ranking';
+    btn.innerHTML = TROPHY_SVG + '<span class="cr-fab-dot"></span><span>Ranking</span>';
+    btn.addEventListener('click', function () { openModal(); });
+    document.body.appendChild(btn);
+  }
+  // ---------- cartão de submissão (no resumo da carreira) ----------
+  function loadSubs() {
+    try { return JSON.parse(localStorage.getItem(LS_SUBS) || '{}'); } catch (e) { return {}; }
+  }
+  function saveSubs(map) {
+    try { localStorage.setItem(LS_SUBS, JSON.stringify(map)); } catch (e) {}
+  }
+  function isDuplicateError(err) {
+    if (!err) return false;
+    if (err.code === '23505') return true;
+    return /duplicate key/i.test(String((err && err.message) || ''));
+  }
+  function findReplayAnchor(summaryEl) {
+    var divs = summaryEl.querySelectorAll('div');
+    for (var i = 0; i < divs.length; i++) {
+      var d = divs[i];
+      if (d.querySelector && d.querySelector('button') && /(?:jogar novamente|volver a jugar|play again)/i.test((d.textContent || ''))) return d;
+    }
+    return null;
+  }
+  function injectCard(summaryEl) {
+    if (summaryEl.__crCard) return;
+    loadConfig().then(function (c) {
+      if (!c || !c.enabled) return;
+      var career = extractCareer(summaryEl);
+      if (!career) return;
+      var card = buildCard(career);
+      summaryEl.__crCard = card;
+      var anchor = findReplayAnchor(summaryEl);
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
+      else summaryEl.appendChild(card);
+    }).catch(function () {});
+  }
+  function youRankText(rank) {
+    var r = String(rank);
+    var YOU = { pt: 'Você está em {rank}', es: 'Estás en {rank}', en: 'You are ranked {rank}' };
+    return (YOU[currentLang] || YOU.pt).replace('{rank}', r);
+  }
+  function buildCard(career) {
+    var subs = loadSubs();
+    var stored = subs[career.careerKey] || null;
+    var nickname = stored ? (stored.nickname || '') : (career.surname || '');
+    if (!nickname) nickname = (career.surname || '').slice(0, 24);
+    var card = document.createElement('div');
+    card.className = 'cr-card';
+    card.setAttribute('data-career-key', career.careerKey || '');
+    card.innerHTML =
+      '<div class="cr-card-main">' +
+      '<div class="cr-card-icon">' + TROPHY_SVG + '</div>' +
+      '<div class="cr-card-text"><p class="cr-card-title">' + (t('cardTitle') || 'Ranking online') + '</p><p class="cr-card-sub"></p></div>' +
+      '<div class="cr-card-form"><input class="cr-input" maxlength="24" placeholder="' + (t('nickPlaceholder') || 'Apelido') + '"></div>' +
+      '</div>' +
+      '<div class="cr-card-state"></div>';
+    var input = card.querySelector('.cr-input');
+    if (input) input.value = nickname || '';
+    var sub = card.querySelector('.cr-card-sub');
+    if (sub) sub.textContent = String(career.score) + ' pts';
+    var state = card.querySelector('.cr-card-state');
+    if (!state) return card;
+    if (stored) {
+      state.innerHTML = '<div class="cr-rankpill"><b>' + rankFor(stored) + '</b> ' + (t('already') || 'already published') + '</div>' +
+        '<p class="cr-card-msg">' + (t('alreadyMsg') || 'Esta carreira já consta no ranking.') + '</p>';
+      var viewBtn = document.createElement('button');
+      viewBtn.type = 'button';
+      viewBtn.className = 'cr-btn';
+      viewBtn.textContent = t('viewRanking') || 'Ver ranking';
+      viewBtn.addEventListener('click', function () { openModal(); });
+      state.appendChild(viewBtn);
+      return card;
+    }
+    // formulário
+    var formWrap = card.querySelector('.cr-card-form');
+    if (formWrap) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cr-btn';
+      btn.textContent = t('submit') || 'Publicar';
+      btn.addEventListener('click', function () { onCardSubmit(card, career, input, btn); });
+      formWrap.appendChild(btn);
+    }
+    return card;
+  }
+  function showCardMsg(card, msg, cls) {
+    var state = card.querySelector('.cr-card-state');
+    if (!state) return;
+    var p = document.createElement('p');
+    p.className = 'cr-card-msg' + (cls ? ' is-' + cls : '');
+    p.textContent = msg || '';
+    state.innerHTML = '';
+    state.appendChild(p);
+  }
+  function onCardSubmit(card, career, input, btn) {
+    var nick = ((input && input.value) || '').trim();
+    if (nick.length < 2 || nick.length > 24 || /[\x00-\x1F]/.test(nick)) {
+      showCardMsg(card, t('nickInvalid') || 'Invalid nickname', 'is-error');
+      return;
+    }
+    var err = validateCareer(career);
+    if (err) {
+      showCardMsg(card, t('publishError') || 'Could not publish now.', 'is-error');
+      return;
+    }
+    var payload = buildPayload(career, nick);
+    if (btn) { btn.disabled = true; btn.textContent = t('submitting') || 'Publishing...'; }
+    ensureClient()
+      .then(function () { return insertCareer(payload); })
+      .then(function (res) {
+        if (res && res.error) {
+          if (isDuplicateError(res.error)) {
+            return findCareerByKey(career.careerKey).then(function (row) {
+              if (!row) throw res.error;
+              addRow(row);
+              setMyCareerKey(row.careerKey);
+              var subs = loadSubs();
+              subs[row.careerKey] = row;
+              saveSubs(subs);
+              showAlready(card, row);
+              return row;
+            });
+          }
+          throw res.error;
+        }
+        var row = normalizeRow(res.data);
+        if (!row) throw new Error('empty');
+        addRow(row);
+        setMyCareerKey(row.careerKey);
+        var subs = loadSubs();
+        subs[row.careerKey] = row;
+        saveSubs(subs);
+        try { localStorage.setItem(LS_NICK, nick); } catch (e) {}
+        showPublished(card, row);
+      })
+      .catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = t('submit') || 'Publish'; }
+        showCardMsg(card, /duplicate key|23505/i.test(String((e && e.message) || '')) ? t('alreadyMsg') : t('publishError'), /duplicate/i.test(String((e && e.message) || '')) ? 'is-ok' : 'is-error');
+      });
+  }
+  function showAlready(card, row) {
+    var subs = loadSubs();
+    subs[row.careerKey] = row;
+    saveSubs(subs);
+    var state = card.querySelector('.cr-card-state');
+    if (!state) return;
+    state.innerHTML = '<div class="cr-rankpill"><b>' + rankFor(row) + '</b> ' + (t('already') || 'already published') + '</div>' +
+      '<p class="cr-card-msg">' + (t('alreadyMsg') || 'Esta carreira já consta no ranking.') + '</p>' +
+      '<button type="button" class="cr-btn">' + (t('viewRanking') || 'Ver ranking') + '</button>';
+  }
+  function showPublished(card, row) {
+    var subs = loadSubs();
+    subs[row.careerKey] = row;
+    saveSubs(subs);
+    var rank = rankFor(row);
+    var state = card.querySelector('.cr-card-state');
+    if (!state) return;
+    state.innerHTML =
+      '<div class="cr-rankpill"><b>' + rank + '</b> ' + (t('you') || 'You') + ' ' + youRankText(rank) + '</div>' +
+      '<p class="cr-card-msg">' + (t('pubMsg') || 'Career published!') + '</p>' +
+      '<button type="button" class="cr-btn">' + (t('viewRanking') || 'Ver ranking') + '</button>';
+  }
+
+  // ---------- init e observers ----------
+  function handleSummaryNode(n) {
+    if (!n || n.nodeType !== 1) return;
+    if (n.getAttribute && n.getAttribute('data-career-phase') === 'summary') { injectCard(n); return; }
+    if (n.querySelectorAll) {
+      var subs = n.querySelectorAll('[data-career-phase="summary"]');
+      for (var i = 0; i < subs.length; i++) injectCard(subs[i]);
+    }
+  }
+  function observeSummaries() {
+    if (!window.MutationObserver || !document.body) return;
+    var obs = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (!m.addedNodes || !m.addedNodes.length) continue;
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var n = m.addedNodes[j];
+          if (n.nodeType === 1) handleSummaryNode(n);
+          else if (n.querySelectorAll) { var subs = n.querySelectorAll('[data-career-phase="summary"]'); for (var k = 0; k < subs.length; k++) injectCard(subs[k]); }
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+  function refreshListWhenOpen() {
+    if (!runtime.modalOpen || !cfg.enabled) return;
+    if (!runtime.client) {
+      ensureClient().then(function () { subscribeList(); }).catch(function () {});
+    } else {
+      subscribeList();
+    }
+    runtime.list.loading = true;
+    renderList();
+    fetchRows()
+      .then(function () { runtime.list.loading = false; renderList(); })
+      .catch(function (e) { runtime.list.loading = false; runtime.list.error = e; renderList(); });
+  }
+  function init() {
+    createFab();
+    loadConfig().catch(function () {}).then(function () {
+      observeSummaries();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // ---------- exposição para testes ----------
+  window.__coperoRanking = {
+    version: 1,
+    extractCareer: extractCareer,
+    scoreOf: scoreOf,
+    careerKey: careerKey,
+    buildPayload: buildPayload,
+    positionLabel: positionLabel,
+    getConfig: function () { return cfg; },
+    reloadConfig: function () { configPromise = null; return loadConfig(); },
+    addRow: addRow,
+    injectCard: injectCard,
+    renderList: renderList,
+    runtime: runtime,
+    myCareerKey: function () { return myCareerKeyValue; }
+  };
+})();

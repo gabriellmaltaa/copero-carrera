@@ -1,0 +1,32 @@
+{
+  "when": "2026-12-26T15:04:23.495Z",
+  "dryRun": false,
+  "files": 3084,
+  "changed": 3031,
+  "before": 137357309,
+  "after": 72171110,
+  "byExt": {
+    ".jpg": {
+      "files": 12,
+      "before": 1613795,
+      "after": 1322524
+    },
+    ".png": {
+      "files": 831,
+      "before": 66330431,
+      "after": 21033526
+    },
+    ".svg": {
+      "files": 2233,
+      "before": 66003501,
+      "after": 49361680
+    },
+    ".webp": {
+      "files": 8,
+      "before": 3409582,
+      "after": 453380
+    }
+  },
+  "errors": [],
+  "saved": 65186199
+}

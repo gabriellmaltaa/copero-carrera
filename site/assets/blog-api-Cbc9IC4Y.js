@@ -1,0 +1,1 @@
+import{e as i}from"./index-CRPwVGAk.js";function r(t,e){const o=new URLSearchParams;t?.page&&o.set("page",String(t.page)),t?.limit&&o.set("limit",String(t.limit));const n=o.toString(),s=n?`/v1/blog/posts?${n}`:"/v1/blog/posts";return i(s,{...e?{signal:e}:{},cache:"no-store"})}function c(t){return i(`/v1/blog/posts/${encodeURIComponent(t)}`)}export{c as a,r as g};

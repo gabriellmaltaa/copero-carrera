@@ -1,0 +1,21 @@
+{
+  "name": "copero-carrera",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cópia local offline do Simulador de Carreira do Copero (copero.com.ar/juegos/simulador-carrera) com ranking online em tempo real (Supabase + Vercel)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "mirror": "node tools/mirror.mjs",
+    "optimize": "node tools/optimize-media.mjs",
+    "verify": "node tools/verify.mjs",
+    "verify:ranking": "node tools/verify-ranking.mjs",
+    "db:provision": "node tools/provision-supabase.mjs",
+    "deploy": "node tools/deploy-vercel.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "svgo": "^4.1.0"
+  }
+}

@@ -1,0 +1,1 @@
+import{A as a}from"./index-CRPwVGAk.js";import{u as s}from"./use-view-request-B1IODCjh.js";import{k as n,l as u}from"./competition-v3-api-Cz10h_wN.js";function d(t,o){const r=s(u(t,o),i=>n(t,o,i)),e=r.error instanceof a&&r.error.status===404;return{data:r.data,loading:r.updating,missing:e,error:e?null:r.error,retry:()=>{r.retry()}}}export{d as u};

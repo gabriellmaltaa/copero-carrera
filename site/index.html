@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es" class="dark" data-forced-theme="dark" data-app-booting>
+  
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" data-theme-favicon>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Copero" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Copero - Resultados, estadísticas, análisis y juegos deportivos</title>
+    <meta name="description" content="Resultados, estadísticas, análisis y juegos de tus deportes favoritos." />
+    
+    <meta name="google-adsense-account" content="ca-pub-9969709207997083">
+    <meta name="theme-color" content="#18181b" />
+    
+    <meta property="og:title" content="Copero | Convertite en leyenda" />
+    <meta property="og:description" content="Tomá decisiones, asumí consecuencias y construí tu carrera futbolística paso a paso." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/media/minigames/career-simulator/header2.jpg" />
+    <meta property="og:url" content="https://copero.com.ar/juegos/simulador-carrera" />
+    
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Copero | Convertite en leyenda" />
+    <meta name="twitter:description" content="Tomá decisiones, asumí consecuencias y construí tu carrera futbolística paso a paso." />
+    <meta name="twitter:image" content="/media/minigames/career-simulator/header2.jpg" />
+    
+    <meta name="color-scheme" content="dark" />
+    
+    <link rel="preload" href="/fonts/akt/files/akt-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/fonts/akt/wght.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="/fonts/google.css">
+
+    <style>
+      :root { --copero-boot-bg: hsl(38 12% 94.5%); --copero-boot-fg: hsl(28 6% 10%); }
+      :root.dark { --copero-boot-bg: hsl(240 10% 4%); --copero-boot-fg: hsl(0 0% 98%); }
+      html[data-app-booting], html[data-app-booting] body { background: var(--copero-boot-bg); }
+      html[data-app-booting] body { overflow: hidden; }
+      html[data-app-booting] #root { visibility: hidden; }
+      html[data-app-revealing] #root { visibility: visible; }
+      #copero-app-loader {
+        position: fixed; inset: 0; z-index: 2147483647; overflow: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+        background: var(--copero-boot-bg); color: var(--copero-boot-fg);
+      }
+      .copero-boot-brand { display: flex; flex-direction: column; align-items: center; gap: 16px; opacity: 0; animation: copero-boot-enter 160ms ease-out 250ms forwards; }
+      .copero-boot-spinner { position: relative; display: flex; width: 80px; height: 80px; align-items: center; justify-content: center; }
+      .copero-boot-ring {
+        position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2;
+      }
+      .copero-boot-track { opacity: .1; }
+      .copero-boot-progress { opacity: .8; stroke-dasharray: 24 76; stroke-linecap: round; animation: copero-boot-trace 1.4s linear infinite; }
+      .copero-boot-mark { display: flex; align-items: center; justify-content: center; color: var(--copero-boot-fg); }
+      .copero-boot-mark svg { width: 44px; height: 44px; }
+      .copero-boot-wordmark { display: block; width: 128px; height: 32px; }
+      .copero-boot-error { display: none; max-width: 280px; align-items: center; gap: 12px; text-align: center; font: 14px/1.5 system-ui, sans-serif; }
+      .copero-boot-error button { border: 1px solid currentColor; border-radius: 8px; padding: 8px 16px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+      html[data-app-boot-error] .copero-boot-error { display: flex; flex-direction: column; }
+      html[data-app-boot-error] .copero-boot-progress { animation: none; }
+      html[data-app-boot-error] .copero-boot-brand { animation: none; opacity: 1; }
+      @keyframes copero-boot-enter { to { opacity: 1; } }
+      @keyframes copero-boot-trace { to { stroke-dashoffset: -100; } }
+      @media (min-width: 768px) { .copero-boot-spinner { width: 96px; height: 96px; } .copero-boot-mark svg { width: 48px; height: 48px; } }
+      @media (prefers-reduced-motion: reduce) { .copero-boot-progress { animation: none; } .copero-boot-brand { animation-duration: 1ms; } }
+      html { overflow-y: scroll; }
+      body {
+        margin: 0;
+        font-family: "Akt Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-optical-sizing: auto;
+      }
+
+      .copero-horizontal-ad,
+      .copero-horizontal-ad-frame {
+        display: block;
+        width: 320px;
+        height: 50px;
+      }
+
+      @media (min-width: 500px) {
+        .copero-horizontal-ad,
+        .copero-horizontal-ad-frame {
+          width: 468px;
+          height: 60px;
+        }
+      }
+
+      @media (min-width: 800px) {
+        .copero-horizontal-ad,
+        .copero-horizontal-ad-frame {
+          width: 728px;
+          height: 90px;
+        }
+      }
+
+    </style>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var forced = root.dataset.forcedTheme;
+        var theme = forced === 'light' || forced === 'dark' ? forced : 'dark';
+        try {
+          if (forced !== 'light' && forced !== 'dark') {
+            var stored = localStorage.getItem('theme');
+            var preference = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'dark';
+            theme = preference === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : preference;
+          }
+        } catch (_) {}
+        root.classList.remove('light', 'dark');
+        root.classList.add(theme);
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', theme);
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#18181b' : '#ffffff');
+        document.querySelector('link[data-theme-favicon]').setAttribute('href', '/favicon-' + theme + '.svg');
+      })();
+    </script>
+
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    </script>
+    <script type="module" crossorigin src="/assets/index-CRPwVGAk.js" onerror="document.documentElement.setAttribute('data-app-boot-error','')"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D_wJS98q.css" data-copero-app-style>
+    <link rel="stylesheet" href="/ranking/ranking.css">
+    <script src="/ranking/ranking.js" defer></script>
+  </head>
+  <body>
+    <div id="copero-app-loader" role="status" aria-label="Cargando Copero">
+      <div class="copero-boot-brand" aria-hidden="true">
+        <div class="copero-boot-spinner">
+          <svg class="copero-boot-ring" viewBox="0 0 96 96"><rect class="copero-boot-track" x="2" y="2" width="92" height="92" rx="20"/><rect class="copero-boot-progress" x="2" y="2" width="92" height="92" rx="20" pathLength="100"/></svg>
+          <span class="copero-boot-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"/><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"/><path d="M18 9h1.5a1 1 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6 9H4.5a1 1 0 0 1 0-5H6"/></svg></span>
+        </div>
+        <svg class="copero-boot-wordmark" viewBox="-1 -1 110.11328 28.683596" fill="currentColor" overflow="visible" xmlns="http://www.w3.org/2000/svg">
+<g transform="translate(-96.144526 55.52735)">
+        <path d="m 105.0332,-55.527344 c -1.72383,0 -3.2611,0.388505 -4.60351,1.167969 -1.341132,0.757671 -2.394426,1.844098 -3.150393,3.248047 -0.757135,1.385172 -1.134766,3.006587 -1.134766,4.855469 0,1.849569 0.377524,3.480409 1.134766,4.886718 a 0.14062528,0.14062528 0 0 0 0,0.002 c 0.756424,1.383184 1.809357,2.467429 3.150393,3.246093 a 0.14062528,0.14062528 0 0 0 0.002,0.002 c 1.34221,0.757704 2.87827,1.134766 4.60156,1.134766 2.19539,0 4.03938,-0.571624 5.51368,-1.720703 1.4718,-1.147143 2.45895,-2.701197 2.95507,-4.642578 a 0.14062528,0.14062528 0 0 0 -0.13672,-0.175781 h -4.82031 a 0.14062528,0.14062528 0 0 0 -0.13281,0.0957 c -0.5382,1.573197 -1.64475,2.330078 -3.41211,2.330078 -1.2435,0 -2.20166,-0.435473 -2.92187,-1.320313 -0.71956,-0.904584 -1.0879,-2.177236 -1.0879,-3.83789 0,-1.6822 0.36983,-2.957646 1.0879,-3.839844 0.72065,-0.905973 1.67911,-1.351563 2.92187,-1.351563 0.87059,0 1.58349,0.215939 2.15234,0.642579 a 0.14062528,0.14062528 0 0 0 0.004,0.002 c 0.59215,0.408376 1.00869,0.977231 1.25586,1.71875 a 0.14062528,0.14062528 0 0 0 0.13281,0.0957 h 4.82031 a 0.14062528,0.14062528 0 0 0 0.13672,-0.173828 c -0.4956,-2.003978 -1.48217,-3.570269 -2.95507,-4.675782 l -0.002,-0.002 c -1.45334,-1.127113 -3.29679,-1.6875 -5.51172,-1.6875 z m 19.17969,0 c -1.72384,0 -3.29233,0.387895 -4.69726,1.166016 -1.40478,0.756751 -2.52118,1.842391 -3.3418,3.246094 a 0.14062528,0.14062528 0 0 0 -0.002,0 c -0.80057,1.406408 -1.19922,3.029732 -1.19922,4.859375 0,1.829126 0.38915,3.45122 1.16797,4.857422 a 0.14062528,0.14062528 0 0 0 0,0.002 c 0.79926,1.404115 1.89563,2.499033 3.27929,3.277343 1.3839,0.756819 2.94273,1.134766 4.66602,1.134766 1.74432,0 3.32158,-0.378243 4.72656,-1.134766 1.4256,-0.7776 2.55405,-1.871697 3.375,-3.27539 v -0.002 c 0.8434,-1.406325 1.26562,-3.02925 1.26562,-4.859375 0,-1.830159 -0.4101,-3.452783 -1.23242,-4.859375 h 0.002 c -0.79944,-1.404405 -1.90749,-2.489209 -3.3125,-3.246094 -1.40495,-0.778121 -2.97343,-1.166016 -4.69727,-1.166016 z m 21.21875,0 c -1.31835,0 -2.50325,0.282358 -3.54687,0.847657 v -0.002 c -0.88188,0.469087 -1.59407,1.05295 -2.1543,1.738282 v -2.15625 a 0.14062528,0.14062528 0 0 0 -0.14063,-0.140625 h -4.4707 a 0.14062528,0.14062528 0 0 0 -0.14062,0.140625 v 26.115234 a 0.14062528,0.14062528 0 0 0 0.14062,0.140625 h 4.4707 a 0.14062528,0.14062528 0 0 0 0.14063,-0.140625 v -10.570312 c 0.59173,0.691782 1.31688,1.28074 2.1875,1.753906 a 0.14062528,0.14062528 0 0 0 0,0.002 c 1.02259,0.54393 2.19604,0.814453 3.51367,0.814453 1.53507,0 2.9247,-0.391584 4.16016,-1.171875 1.25657,-0.779938 2.2443,-1.875424 2.95703,-3.279297 0.73493,-1.426619 1.10156,-3.056775 1.10156,-4.884765 0,-1.827305 -0.36632,-3.437605 -1.10156,-4.822266 v -0.002 c -0.71238,-1.402544 -1.70129,-2.485763 -2.95703,-3.244141 l -0.002,-0.002 c -1.23484,-0.757663 -2.62481,-1.136719 -4.1582,-1.136719 z m 18.63672,0 c -1.76536,0 -3.33368,0.377215 -4.69727,1.134766 -1.36353,0.757517 -2.4269,1.842757 -3.18359,3.248047 -0.75726,1.406358 -1.13477,3.039102 -1.13477,4.888672 0,1.828509 0.37767,3.449407 1.13477,4.855468 a 0.14062528,0.14062528 0 0 0 0,0.002 c 0.77776,1.404281 1.85029,2.500666 3.21289,3.279296 a 0.14062528,0.14062528 0 0 0 0.002,0 c 1.3839,0.756819 2.94273,1.134766 4.66602,1.134766 2.13139,0 3.94245,-0.551076 5.41601,-1.65625 a 0.14062528,0.14062528 0 0 0 0.002,-0.002 c 1.46862,-1.123065 2.46738,-2.553397 2.98633,-4.283203 a 0.14062528,0.14062528 0 0 0 -0.13477,-0.181641 h -4.82031 a 0.14062528,0.14062528 0 0 0 -0.12696,0.07813 c -0.68296,1.386643 -1.79797,2.060547 -3.41796,2.060547 -1.11985,0 -2.04608,-0.348137 -2.8086,-1.048828 -0.72685,-0.667911 -1.14662,-1.584759 -1.27344,-2.757813 h 12.76758 a 0.14062528,0.14062528 0 0 0 0.13867,-0.117187 c 0.0867,-0.52029 0.12891,-1.101401 0.12891,-1.746094 0,-1.743656 -0.37747,-3.290638 -1.13476,-4.632812 v -0.002 c -0.73562,-1.362402 -1.78995,-2.41673 -3.15235,-3.152344 h -0.002 c -1.34145,-0.735269 -2.86741,-1.101563 -4.56836,-1.101563 z m 30.94922,0 c -1.72384,0 -3.29232,0.387895 -4.69727,1.166016 -1.40477,0.756751 -2.52117,1.842391 -3.34179,3.246094 a 0.14062528,0.14062528 0 0 0 -0.002,0 c -0.80057,1.406408 -1.19922,3.029733 -1.19922,4.859375 0,1.829126 0.38915,3.45122 1.16797,4.857422 a 0.14062528,0.14062528 0 0 0 0,0.002 c 0.79927,1.404114 1.89564,2.499033 3.2793,3.277343 1.38389,0.756819 2.94274,1.134766 4.66601,1.134766 1.74433,0 3.32159,-0.378243 4.72657,-1.134766 1.4256,-0.7776 2.55405,-1.871697 3.375,-3.27539 v -0.002 c 0.84339,-1.406324 1.26562,-3.029249 1.26562,-4.859375 0,-1.830159 -0.4101,-3.452783 -1.23242,-4.859375 h 0.002 c -0.79943,-1.404405 -1.90748,-2.489209 -3.3125,-3.246094 -1.40493,-0.778121 -2.97342,-1.166016 -4.69726,-1.166016 z m -10.03125,0.03125 c -2.79344,0 -4.42209,1.036185 -5.28711,2.171875 v -1.77539 a 0.14062528,0.14062528 0 0 0 -0.14063,-0.140625 h -4.46875 a 0.14062528,0.14062528 0 0 0 -0.14062,0.140625 v 17.6875 a 0.14062528,0.14062528 0 0 0 0.14062,0.140625 h 4.46875 a 0.14062528,0.14062528 0 0 0 0.14063,-0.140625 v -8.8125 c 0,-1.617914 0.3503,-2.723409 1.00976,-3.34375 0.69031,-0.629396 1.71295,-0.953125 3.09571,-0.953125 h 1.18164 a 0.14062528,0.14062528 0 0 0 0.14062,-0.140625 v -4.69336 a 0.14062528,0.14062528 0 0 0 -0.14062,-0.140625 z m -21.04492,3.919922 c 1.14247,0 2.0934,0.339082 2.87695,1.019531 a 0.14062528,0.14062528 0 0 0 0.002,0.002 c 0.7444,0.626844 1.12762,1.452873 1.17969,2.498046 h -8.06641 c 0.18402,-1.084855 0.60847,-1.926704 1.29102,-2.53125 0.74118,-0.658827 1.63897,-0.988281 2.7168,-0.988281 z m -39.79297,0.22461 c 1.24349,0 2.27399,0.439607 3.12304,1.330078 a 0.14062528,0.14062528 0 0 0 0.002,0.002 c 0.86283,0.862828 1.30078,2.107123 1.30078,3.763672 0,1.110407 -0.20873,2.043772 -0.62109,2.80664 -0.4146,0.767001 -0.96982,1.339234 -1.66993,1.730469 -0.68223,0.3718 -1.41141,0.558594 -2.19726,0.558594 -1.24423,0 -2.26461,-0.430277 -3.0918,-1.298828 -0.79949,-0.883415 -1.20703,-2.14053 -1.20703,-3.796875 0,-1.657768 0.41724,-2.903531 1.23828,-3.765625 0.84906,-0.890471 1.87955,-1.330078 3.12305,-1.330078 z m 70.80468,0 c 1.2435,0 2.27399,0.439607 3.12305,1.330078 a 0.14062528,0.14062528 0 0 0 0.002,0.002 c 0.86283,0.862829 1.30079,2.107124 1.30079,3.763672 0,1.110407 -0.20874,2.043772 -0.6211,2.80664 -0.41459,0.767001 -0.96981,1.339234 -1.66992,1.730469 -0.68223,0.3718 -1.41139,0.558594 -2.19727,0.558594 -1.24421,0 -2.2646,-0.430277 -3.09179,-1.298828 -0.7995,-0.883415 -1.20703,-2.140529 -1.20703,-3.796875 0,-1.657768 0.41724,-2.903531 1.23828,-3.765625 0.84906,-0.890471 1.87956,-1.330078 3.12304,-1.330078 z m -50.70312,0.03125 c 0.80719,0 1.54681,0.195389 2.22852,0.58789 a 0.14062528,0.14062528 0 0 0 0.002,0.002 c 0.70011,0.391235 1.25533,0.963467 1.66992,1.730469 a 0.14062528,0.14062528 0 0 0 0.002,0.0039 c 0.43268,0.741727 0.65039,1.631167 0.65039,2.675782 0,1.066282 -0.21909,1.976895 -0.65234,2.740234 a 0.14062528,0.14062528 0 0 0 0,0.0039 c -0.41483,0.767438 -0.97226,1.350988 -1.67383,1.763672 -0.68141,0.412978 -1.42049,0.619141 -2.22656,0.619141 -0.78552,0 -1.52634,-0.194415 -2.23047,-0.587891 -0.67904,-0.412449 -1.23193,-0.999338 -1.66797,-1.767578 v 0.0039 c -0.41311,-0.764262 -0.62109,-1.665448 -0.62109,-2.710937 0,-1.04549 0.20798,-1.946676 0.62109,-2.710938 v 0.0039 c 0.43658,-0.769195 0.99072,-1.347222 1.66992,-1.738281 a 0.14062528,0.14062528 0 0 0 0.002,0 c 0.70397,-0.414097 1.44242,-0.61914 2.22656,-0.61914 z" />
+      </g>
+        </svg>
+      </div>
+      <div class="copero-boot-error"><span>No se pudo cargar la página.</span><button type="button" onclick="window.location.reload()">Reintentar</button></div>
+    </div>
+    <noscript><style>.copero-boot-ring { animation: none; }</style><div style="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:var(--copero-boot-bg);color:var(--copero-boot-fg);font:16px system-ui;text-align:center;padding:24px">Necesitás habilitar JavaScript para usar Copero.</div></noscript>
+    <div id="root" inert></div>
+  </body>
+</html>

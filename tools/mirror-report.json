@@ -1,0 +1,17 @@
+{
+  "when": "2026-12-26T14:34:19.771Z",
+  "source": "https://copero.com.ar/juegos/simulador-carrera",
+  "assetsScanned": 251,
+  "extrasScanned": 78,
+  "mediaFiles": 1,
+  "googleFontFiles": 29,
+  "fallbackTrophies": 0,
+  "failed": [
+    "/career-simulator/career-events/club_national_team_conflict-comply.jpg (html response)",
+    "/career-simulator/career-events/club_national_team_conflict-go_anyway.jpg (html response)",
+    "/career-simulator/career-events/season_load-double_session-accept.jpg (html response)",
+    "/career-simulator/career-events/season_load-double_session-stay_calm.jpg (html response)",
+    "/favicon-${n}.svg (html response)",
+    "/favicon.ico (html response)"
+  ]
+}
