@@ -1213,9 +1213,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // ---------- exposição para testes ----------
+  // ---------- exposição para testes e integrações ----------
   window.__coperoRanking = {
     version: 1,
+    openModal: openModal,
+    closeModal: closeModal,
     extractCareer: extractCareer,
     scoreOf: scoreOf,
     careerKey: careerKey,

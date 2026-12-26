@@ -243,6 +243,28 @@
       tools.appendChild(rouletteBtn);
     }
 
+    var rankingBtn = tools.querySelector('.aliga-ranking-btn');
+    if (!rankingBtn) {
+      rankingBtn = document.createElement('button');
+      rankingBtn.type = 'button';
+      rankingBtn.className = 'aliga-tool-btn aliga-ranking-btn';
+      rankingBtn.title = 'Ranking Online (Top OVR)';
+      rankingBtn.setAttribute('aria-label', 'Ranking Online');
+      rankingBtn.innerHTML =
+        '<span class="aliga-ranking-ico" aria-hidden="true">🏆</span>' +
+        '<span class="aliga-ranking-dot" aria-hidden="true"></span>' +
+        '<span class="aliga-tool-label">Ranking</span>';
+      rankingBtn.addEventListener('click', function () {
+        if (window.__coperoRanking && typeof window.__coperoRanking.openModal === 'function') {
+          window.__coperoRanking.openModal();
+        } else {
+          var fab = document.querySelector('.cr-fab');
+          if (fab) fab.click();
+        }
+      });
+      tools.appendChild(rankingBtn);
+    }
+
     var missionBtn = tools.querySelector('.aliga-missions-btn');
     if (!missionBtn) {
       missionBtn = document.createElement('button');
