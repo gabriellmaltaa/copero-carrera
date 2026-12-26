@@ -1,0 +1,409 @@
+/* ============================================================================
+ * A Liga — Remasterização Visual & Otimização Mobile-First
+ * Paleta: Night-Stadium Obsidian + Pitch Emerald + Championship Gold
+ * ============================================================================ */
+
+:root.dark {
+  --background: 155 24% 4.5%;
+  --foreground: 140 12% 96%;
+  --card: 156 18% 8.5%;
+  --card-foreground: 140 12% 96%;
+  --surface: 156 15% 11.5%;
+  --surface-foreground: 140 12% 96%;
+  --popover: 156 20% 7.5%;
+  --popover-foreground: 140 12% 96%;
+  --primary: 152 68% 46%;
+  --primary-foreground: 155 45% 6%;
+  --secondary: 156 14% 13.5%;
+  --secondary-foreground: 150 10% 72%;
+  --muted: 156 15% 10.5%;
+  --muted-foreground: 150 8% 56%;
+  --accent: 156 16% 14.5%;
+  --accent-foreground: 140 12% 98%;
+  --selected: 152 28% 15%;
+  --selected-foreground: 0 0% 100%;
+  --border: 155 12% 16%;
+  --input: 155 14% 19%;
+  --ring: 152 68% 46%;
+  --radius: 0.75rem;
+}
+
+html,
+body {
+  background-color: hsl(155 24% 4.5%);
+  color: hsl(140 12% 96%);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+#root,
+.app-layout {
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+/* Subtle stadium floodlight ambient depth on main play area */
+.app-layout-content {
+  position: relative;
+  min-height: calc(100dvh - 56px);
+  padding-bottom: 84px;
+  background:
+    radial-gradient(900px 420px at 50% -80px, rgba(16, 185, 129, 0.11), transparent 68%),
+    radial-gradient(600px 320px at 85% 0%, rgba(245, 184, 46, 0.06), transparent 65%),
+    hsl(155 24% 4.5%);
+}
+
+/* Header: frosted stadium glass + safe-area top */
+header {
+  background: rgba(8, 14, 11, 0.82) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+header h1 {
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+/* Brand trophy badge with championship emerald-gold treatment */
+header a[aria-label="A Liga"] > span:first-child {
+  background: linear-gradient(135deg, #22c55e 0%, #10b981 55%, #f5b82e 100%) !important;
+  color: #05140d !important;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.28);
+  border-radius: 0.5rem;
+}
+
+/* Active nav tab polish */
+header nav a {
+  position: relative;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Cards & tactile surfaces */
+main [class*="rounded-"] {
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+}
+
+main button {
+  touch-action: manipulation;
+}
+
+main button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Primary buttons stand out cleanly */
+main button[class*="bg-primary"] {
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+}
+main button[class*="bg-primary"]:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 26px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Footer polish */
+footer {
+  background: rgba(8, 14, 11, 0.92) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+}
+
+/* ============================================================================
+ * Google / Gmail Login UI (aliga-auth.js)
+ * ============================================================================ */
+
+.aliga-auth-root {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.aliga-google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f7f5;
+  font-family: "Akt Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.aliga-google-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.aliga-google-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.aliga-google-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.aliga-google-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.aliga-google-label-short {
+  display: none;
+}
+
+.aliga-auth-profile {
+  position: relative;
+}
+
+.aliga-auth-userbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 3px 12px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: rgba(16, 185, 129, 0.1);
+  color: #f4f7f5;
+  font-family: "Akt Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.aliga-auth-userbtn:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.aliga-auth-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.aliga-auth-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #05140d;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.aliga-auth-username {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aliga-auth-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0e1612;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+  padding: 8px;
+  z-index: 500;
+}
+
+.aliga-auth-dropdown-head {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 6px;
+}
+
+.aliga-auth-dropdown-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4f7f5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aliga-auth-dropdown-email {
+  font-size: 11.5px;
+  color: #9ca9a1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.aliga-auth-logout {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #f87171;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.aliga-auth-logout:hover {
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.aliga-auth-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(74px, calc(env(safe-area-inset-bottom, 0px) + 66px));
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2147483500;
+  max-width: min(92vw, 420px);
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: rgba(11, 20, 16, 0.96);
+  color: #ecfdf5;
+  font-family: "Akt Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.aliga-auth-toast.is-error {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fef3c7;
+}
+
+.aliga-auth-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ============================================================================
+ * Ranking FAB & Modal — Cohesive A Liga Stadium Styling + Mobile Bottom Sheet
+ * ============================================================================ */
+
+.cr-fab {
+  border-color: rgba(245, 184, 46, 0.42);
+  background: linear-gradient(135deg, rgba(14, 24, 19, 0.94), rgba(8, 14, 11, 0.9));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.cr-modal {
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(16, 185, 129, 0.16), transparent 58%),
+    linear-gradient(180deg, #101915 0%, #090f0c 100%);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+/* ============================================================================
+ * Mobile Ergonomics (Phones <= 767px and Narrow Phones <= 420px)
+ * ============================================================================ */
+
+@media (max-width: 767px) {
+  .app-layout-content {
+    padding-bottom: max(92px, calc(env(safe-area-inset-bottom, 0px) + 84px));
+  }
+
+  /* Prevent iOS Safari auto-zoom on input focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Comfortable touch targets across game controls */
+  main button[type="button"],
+  main button[type="submit"],
+  main [role="radio"] {
+    min-height: 44px;
+  }
+
+  /* Clean mobile typography scaling */
+  main h1 {
+    font-size: clamp(1.65rem, 6.8vw, 2.25rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.025em !important;
+  }
+
+  main h2 {
+    font-size: clamp(1.25rem, 5vw, 1.6rem) !important;
+    line-height: 1.2 !important;
+  }
+
+  /* Images never overflow narrow viewports */
+  main img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Ranking modal becomes a thumb-friendly bottom sheet on mobile */
+  .cr-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .cr-modal {
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .cr-fab {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom, 0px));
+    padding: 10px 14px 10px 11px;
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 420px) {
+  .aliga-google-label-full {
+    display: none;
+  }
+  .aliga-google-label-short {
+    display: inline;
+  }
+  .aliga-google-btn {
+    padding: 0 11px;
+    height: 34px;
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .aliga-auth-username {
+    display: none;
+  }
+  .aliga-auth-userbtn {
+    padding: 3px;
+  }
+}

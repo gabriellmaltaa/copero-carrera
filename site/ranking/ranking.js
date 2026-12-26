@@ -351,7 +351,10 @@
   }
   // ---------- payload enviado ao Postgres ----------
   function buildPayload(c, nickname) {
-    return {
+    var profile = (window.__aligaAuth && typeof window.__aligaAuth.getProfile === 'function')
+      ? window.__aligaAuth.getProfile()
+      : null;
+    var payload = {
       nickname: nickname,
       career_key: c.careerKey,
       country_code: c.country_code || null,
@@ -369,6 +372,9 @@
       titles: c.titles,
       awards: c.awards
     };
+    if (profile && profile.id) payload.user_id = profile.id;
+    if (profile && profile.avatar) payload.avatar_url = profile.avatar;
+    return payload;
   }
   function validateCareer(c) {
     if (!c || !c.careerKey || typeof c.overall !== 'number' || c.overall < 1 || c.overall > 99) return 'invalid career';
