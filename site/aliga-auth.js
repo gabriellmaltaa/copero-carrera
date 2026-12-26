@@ -293,18 +293,24 @@
       });
 
     // Re-attach if React re-renders the header
+    var authScheduled = false;
     var observer = new MutationObserver(function () {
-      var slot = getHeaderSlot();
-      if (!slot) return;
-      var root = slot.querySelector('.aliga-auth-root');
-      var tools = slot.querySelector('.aliga-header-tools');
-      if (!root) {
-        render();
-      } else if (tools && root.parentElement !== tools) {
-        tools.appendChild(root);
-      }
+      if (authScheduled) return;
+      authScheduled = true;
+      window.requestAnimationFrame(function () {
+        authScheduled = false;
+        var slot = getHeaderSlot();
+        if (!slot) return;
+        var root = slot.querySelector('.aliga-auth-root');
+        var tools = slot.querySelector('.aliga-header-tools');
+        if (!root) {
+          render();
+        } else if (tools && root.parentElement !== tools) {
+          tools.appendChild(root);
+        }
+      });
     });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
   }
 
   window.__aligaAuth = {

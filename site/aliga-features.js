@@ -241,17 +241,25 @@
     var muted = window.__aligaFX ? window.__aligaFX.isMuted() : false;
     var soundBtn = document.querySelector('.aliga-sound-btn');
     if (soundBtn) {
-      soundBtn.textContent = muted ? '🔇' : '🔊';
-      soundBtn.title = muted ? 'Ativar som de estádio' : 'Silenciar som';
-      soundBtn.setAttribute('aria-label', soundBtn.title);
+      var mKey = muted ? '1' : '0';
+      if (soundBtn.dataset.muted !== mKey) {
+        soundBtn.dataset.muted = mKey;
+        soundBtn.textContent = muted ? '🔇' : '🔊';
+        soundBtn.title = muted ? 'Ativar som de estádio' : 'Silenciar som';
+        soundBtn.setAttribute('aria-label', soundBtn.title);
+      }
     }
     var missionBtn = document.querySelector('.aliga-missions-btn');
     if (missionBtn) {
       var done = Object.keys(unlockedMissions).length;
-      missionBtn.innerHTML =
-        '<span aria-hidden="true">🎯</span>' +
-        '<span class="aliga-tool-label">Desafios</span>' +
-        '<span class="aliga-badge-count">' + done + '/' + MISSIONS.length + '</span>';
+      var cKey = String(done) + '/' + String(MISSIONS.length);
+      if (missionBtn.dataset.count !== cKey) {
+        missionBtn.dataset.count = cKey;
+        missionBtn.innerHTML =
+          '<span aria-hidden="true">🎯</span>' +
+          '<span class="aliga-tool-label">Desafios</span>' +
+          '<span class="aliga-badge-count">' + cKey + '</span>';
+      }
     }
   }
 
@@ -422,6 +430,9 @@
     }
 
     var h = buildHeadline(state, catalog);
+    var sig = h.tag + '|' + h.tagClass + '|' + h.text + '|' + h.meta;
+    if (bar.dataset.sig === sig) return;
+    bar.dataset.sig = sig;
     bar.innerHTML =
       '<span class="aliga-gazeta-tag ' + h.tagClass + '">' + escapeHtml(h.tag) + '</span>' +
       '<p class="aliga-gazeta-text">' + escapeHtml(h.text) + '</p>' +
@@ -810,10 +821,21 @@
   window.addEventListener('aliga:sfx-change', updateHeaderTools);
 
   /* ---------- DOM Observer for Header Tools, Summary Card & Ranking Toast ---------- */
+  var scanScheduled = false;
+  function scheduleScan() {
+    if (scanScheduled) return;
+    scanScheduled = true;
+    window.requestAnimationFrame(function () {
+      scanScheduled = false;
+      scanDOM();
+    });
+  }
+
   function scanDOM() {
     ensureHeaderTools();
     var summary = document.querySelector('[data-career-phase="summary"]');
-    if (summary && !summary.__aligaCardInjected) {
+    if (summary && !summary.__aligaCardInjected && !summary.__aligaCardPending) {
+      summary.__aligaCardPending = true;
       setTimeout(function () { injectALigaCard(summary); }, 250);
     }
     if (latestDetail && latestDetail.state && latestDetail.state.phase === 'career') {
@@ -834,12 +856,13 @@
         }
       }
     }
-    scanDOM();
+    scheduleScan();
   });
 
   function init() {
     scanDOM();
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    var target = document.body || document.documentElement;
+    observer.observe(target, { childList: true, subtree: true });
   }
 
   window.__aligaFeatures = {
