@@ -1775,3 +1775,169 @@ footer {
     animation: none !important;
   }
 }
+
+/* ============================================================================
+ * 1-in-1000 Legendary Event Overlay & Earned Prestige Card Picker Styles
+ * ============================================================================ */
+
+.aliga-skin-group-label {
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9bb0c9;
+  margin-top: 2px;
+}
+
+.aliga-skin-btn.is-prestige {
+  border-color: #6b5314;
+  background: linear-gradient(135deg, #211b0c, #141923);
+  color: #fef08a;
+}
+
+.aliga-skin-btn.is-prestige.is-locked {
+  opacity: 0.56;
+  border-color: #263142;
+  background: #121822;
+  color: #8b9bb0;
+  cursor: not-allowed;
+}
+
+.aliga-skin-req {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.aliga-skin-btn.is-prestige:not(.is-locked) .aliga-skin-req {
+  background: #f2be22;
+  color: #090c10;
+}
+
+.aliga-earned-banner {
+  padding: 9px 12px;
+  border-radius: 4px;
+  border: 1px solid #f2be22;
+  background: linear-gradient(90deg, rgba(242, 190, 34, 0.18), rgba(184, 245, 0, 0.08));
+  color: #fef08a;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Full-screen 1-in-1000 Legendary Event Cinematic Reveal */
+.aliga-legend-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483420;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 6, 10, 0.88);
+  animation: aliga-roul-in 0.24s ease-out forwards;
+}
+
+.aliga-legend-overlay.is-closing {
+  animation: aliga-roul-out 0.22s ease-in forwards;
+}
+
+.aliga-legend-card {
+  width: min(410px, 100%);
+  padding: 24px 20px 22px;
+  border-radius: 8px;
+  border: 2px solid #facc15;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(250, 204, 21, 0.22), transparent 62%),
+    linear-gradient(180deg, #171b26 0%, #0a0d13 100%);
+  color: #fffbeb;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(250, 204, 21, 0.25);
+}
+
+.aliga-legend-pill {
+  padding: 4px 12px;
+  border-radius: 3px;
+  background: #facc15;
+  color: #090c10;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.aliga-legend-icon {
+  font-size: 46px;
+  line-height: 1;
+  margin-top: 4px;
+}
+
+.aliga-legend-title {
+  margin: 0;
+  font-family: "Teko", "Barlow Condensed", system-ui, sans-serif;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.aliga-legend-boost {
+  padding: 6px 14px;
+  border-radius: 4px;
+  border: 1px solid #b8f500;
+  background: rgba(184, 245, 0, 0.14);
+  color: #d9f99d;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.aliga-legend-desc {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: #d1dce8;
+  line-height: 1.45;
+}
+
+.aliga-legend-unlock {
+  margin: 2px 0 6px;
+  font-size: 12px;
+  color: #fde047;
+}
+
+.aliga-legend-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 4px;
+  border: 1px solid #fef08a;
+  background: #facc15;
+  color: #090c10;
+  font-family: "Rajdhani", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #a16207;
+}
+
+.aliga-legend-btn:hover {
+  background: #fde047;
+}

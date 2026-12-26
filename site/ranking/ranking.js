@@ -874,29 +874,136 @@
     }
     return null;
   }
+  var latestGameState = null;
+  function careerFromGameState(s) {
+    if (!s || !s.player) return null;
+    var p = s.player;
+    var t = s.totals || {};
+    var posRaw = String(p.position || 'ST').toUpperCase();
+    var position = POSITION_FROM_LABEL[posRaw] || (posRaw.length <= 8 ? posRaw : 'OUT');
+    var isGK = (position === 'GK' || posRaw === 'GK' || posRaw === 'GOL' || posRaw === 'ARQ');
+    var role = isGK ? 'goalkeeper' : 'outfield';
+    if (!isGK) {
+      if (['CB', 'LB', 'RB', 'LWB', 'RWB', 'DEF'].indexOf(position) >= 0) role = 'defensive';
+      else if (['CDM', 'CM', 'LM', 'RM'].indexOf(position) >= 0) role = 'support';
+      else if (['CAM'].indexOf(position) >= 0) role = 'creator';
+      else if (['LW', 'RW', 'ST', 'CF'].indexOf(position) >= 0) role = 'attacker';
+    }
+    var seasons = Array.isArray(s.seasons) ? s.seasons : [];
+    var peakOvr = p.overall || 70;
+    var gamesSum = 0;
+    var titlesCount = 0;
+    var awardsCount = 0;
+    var clubMap = {};
+    var clubs = [];
+    for (var i = 0; i < seasons.length; i++) {
+      var se = seasons[i] || {};
+      if (se.overall && se.overall > peakOvr) peakOvr = se.overall;
+      var st = se.stats || {};
+      var sg = st.appearances || st.games || 0;
+      gamesSum += sg;
+      var sTroph = Array.isArray(se.trophies) ? se.trophies.length : 0;
+      var sAw = Array.isArray(se.awards) ? se.awards.length : 0;
+      titlesCount += sTroph;
+      awardsCount += sAw;
+      var tid = String(se.teamId || ('club-' + i));
+      if (!clubMap[tid]) {
+        clubMap[tid] = { shortName: tid, fullName: tid, games: 0, goals: 0, assists: 0, cleanSheets: 0, goalsConceded: 0, titles: 0 };
+        clubs.push(clubMap[tid]);
+      }
+      clubMap[tid].games += sg;
+      clubMap[tid].goals += (st.goals || 0);
+      clubMap[tid].assists += (st.assists || 0);
+      clubMap[tid].cleanSheets += (st.cleanSheets || 0);
+      clubMap[tid].goalsConceded += (st.goalsConceded || 0);
+      clubMap[tid].titles += sTroph;
+    }
+    var games = Math.max(gamesSum, t.appearances || t.games || 0);
+    var goals = isGK ? 0 : (t.goals || 0);
+    var assists = isGK ? 0 : (t.assists || 0);
+    var cleanSheets = isGK ? (t.cleanSheets || 0) : 0;
+    var nCaps = 0, nGoals = 0, nAssists = 0, nClean = 0;
+    var periods = Array.isArray(s.nationalTeamPeriods) ? s.nationalTeamPeriods : [];
+    for (var j = 0; j < periods.length; j++) {
+      var ps = periods[j] && periods[j].stats ? periods[j].stats : periods[j];
+      if (!ps) continue;
+      nCaps += (ps.appearances || ps.caps || ps.games || 0);
+      if (!isGK) { nGoals += (ps.goals || 0); nAssists += (ps.assists || 0); }
+      else { nClean += (ps.cleanSheets || 0); }
+    }
+    if (typeof t.nationalCaps === 'number') nCaps = Math.max(nCaps, t.nationalCaps);
+    var iso = (p.nationality && p.nationality.iso_alpha2) ? String(p.nationality.iso_alpha2).toUpperCase() : null;
+    if (iso && !/^[A-Z]{2}(-[A-Z]{2,3})?$/.test(iso)) iso = null;
+    var c = {
+      nickname: null,
+      surname: String(p.lastName || '').trim(),
+      summaryTitle: '',
+      position: position,
+      role: role,
+      overall: Math.max(1, Math.min(99, Math.round(peakOvr))),
+      games: Math.max(0, Math.min(3000, games)),
+      goals: Math.max(0, Math.min(3000, goals)),
+      assists: Math.max(0, Math.min(2000, assists)),
+      clean_sheets: Math.max(0, Math.min(3000, cleanSheets)),
+      national_caps: Math.max(0, Math.min(400, nCaps)),
+      national_goals: Math.max(0, Math.min(500, nGoals)),
+      national_assists: Math.max(0, Math.min(400, nAssists)),
+      national_clean_sheets: Math.max(0, Math.min(400, nClean)),
+      titles: Math.max(0, Math.min(400, titlesCount)),
+      awards: Math.max(0, Math.min(100, awardsCount)),
+      country_code: iso,
+      country_name: (p.nationality && p.nationality.name) || '',
+      clubs: clubs
+    };
+    c.score = scoreOf(c);
+    c.careerKey = careerKey(c);
+    return c;
+  }
+
+  function cleanupStaleCards() {
+    if (document.querySelector('[data-career-phase="summary"]')) return;
+    var cards = document.querySelectorAll('.cr-card');
+    for (var i = 0; i < cards.length; i++) {
+      var parent = cards[i].parentElement;
+      if (parent && parent.__crCard === cards[i]) delete parent.__crCard;
+      if (cards[i].parentNode) cards[i].parentNode.removeChild(cards[i]);
+    }
+  }
+
   function injectCard(summaryEl) {
-    if (summaryEl.__crCard) return;
+    if (!summaryEl || summaryEl.__crCard || summaryEl.__crCardLoading) return;
+    summaryEl.__crCardLoading = true;
     loadConfig().then(function (c) {
-      if (!c || !c.enabled) return;
+      summaryEl.__crCardLoading = false;
+      if (!c || !c.enabled || summaryEl.__crCard) return;
+      if (summaryEl.getAttribute('data-career-phase') !== 'summary') return;
       var career = extractCareer(summaryEl);
-      if (!career) return;
+      if ((!career || !career.overall) && latestGameState) {
+        career = careerFromGameState(latestGameState);
+      }
+      if (!career || !career.overall) return;
       var card = buildCard(career);
       summaryEl.__crCard = card;
       var anchor = findReplayAnchor(summaryEl);
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(card, anchor);
       else summaryEl.appendChild(card);
-    }).catch(function () {});
+    }).catch(function () {
+      summaryEl.__crCardLoading = false;
+    });
   }
   function youRankText(rank) {
     var r = String(rank);
-    var YOU = { pt: 'Você está em {rank}', es: 'Estás en {rank}', en: 'You are ranked {rank}' };
+    var YOU = { pt: 'Você está em #{rank}', es: 'Estás en #{rank}', en: 'You are ranked #{rank}' };
     return (YOU[currentLang] || YOU.pt).replace('{rank}', r);
   }
   function buildCard(career) {
     var subs = loadSubs();
     var stored = subs[career.careerKey] || null;
-    var nickname = stored ? (stored.nickname || '') : (career.surname || '');
-    if (!nickname) nickname = (career.surname || '').slice(0, 24);
+    var savedNick = '';
+    try { savedNick = (localStorage.getItem(LS_NICK) || '').trim(); } catch (e) {}
+    var authProfile = (window.__aligaAuth && typeof window.__aligaAuth.getProfile === 'function') ? window.__aligaAuth.getProfile() : null;
+    var nickname = stored ? (stored.nickname || '') : (savedNick || (authProfile && authProfile.nick) || career.surname || '');
+    nickname = String(nickname).trim().slice(0, 24);
     var card = document.createElement('div');
     card.className = 'cr-card';
     card.setAttribute('data-career-key', career.careerKey || '');
@@ -910,11 +1017,11 @@
     var input = card.querySelector('.cr-input');
     if (input) input.value = nickname || '';
     var sub = card.querySelector('.cr-card-sub');
-    if (sub) sub.textContent = String(career.score) + ' pts';
+    if (sub) sub.textContent = 'OVR ' + String(career.overall || 0) + ' · Nota ' + String(career.score || 0);
     var state = card.querySelector('.cr-card-state');
     if (!state) return card;
     if (stored) {
-      state.innerHTML = '<div class="cr-rankpill"><b>' + rankFor(stored) + '</b> ' + (t('already') || 'already published') + '</div>' +
+      state.innerHTML = '<div class="cr-rankpill"><b>#' + rankFor(stored) + '</b> OVR ' + (stored.overall || career.overall || 0) + ' · ' + (t('already') || 'já publicada') + '</div>' +
         '<p class="cr-card-msg">' + (t('alreadyMsg') || 'Esta carreira já consta no ranking.') + '</p>';
       var viewBtn = document.createElement('button');
       viewBtn.type = 'button';
@@ -924,14 +1031,18 @@
       state.appendChild(viewBtn);
       return card;
     }
-    // formulário
     var formWrap = card.querySelector('.cr-card-form');
     if (formWrap) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'cr-btn';
-      btn.textContent = t('submit') || 'Publicar';
+      btn.textContent = t('submit') || 'Publicar no ranking';
       btn.addEventListener('click', function () { onCardSubmit(card, career, input, btn); });
+      if (input) {
+        input.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') { ev.preventDefault(); onCardSubmit(card, career, input, btn); }
+        });
+      }
       formWrap.appendChild(btn);
     }
     return card;
@@ -940,7 +1051,7 @@
     var state = card.querySelector('.cr-card-state');
     if (!state) return;
     var p = document.createElement('p');
-    p.className = 'cr-card-msg' + (cls ? ' is-' + cls : '');
+    p.className = 'cr-card-msg' + (cls ? ' ' + cls : '');
     p.textContent = msg || '';
     state.innerHTML = '';
     state.appendChild(p);
@@ -948,16 +1059,16 @@
   function onCardSubmit(card, career, input, btn) {
     var nick = ((input && input.value) || '').trim();
     if (nick.length < 2 || nick.length > 24 || /[\x00-\x1F]/.test(nick)) {
-      showCardMsg(card, t('nickInvalid') || 'Invalid nickname', 'is-error');
+      showCardMsg(card, t('nickInvalid') || 'Use um apelido de 2 a 24 caracteres.', 'is-error');
       return;
     }
     var err = validateCareer(career);
     if (err) {
-      showCardMsg(card, t('publishError') || 'Could not publish now.', 'is-error');
+      showCardMsg(card, t('publishError') || 'Não foi possível publicar agora.', 'is-error');
       return;
     }
     var payload = buildPayload(career, nick);
-    if (btn) { btn.disabled = true; btn.textContent = t('submitting') || 'Publishing...'; }
+    if (btn) { btn.disabled = true; btn.textContent = t('submitting') || 'Publicando...'; }
     ensureClient()
       .then(function () { return insertCareer(payload); })
       .then(function (res) {
@@ -965,29 +1076,46 @@
           if (isDuplicateError(res.error)) {
             return findCareerByKey(career.careerKey).then(function (row) {
               if (!row) throw res.error;
-              addRow(row);
-              setMyCareerKey(row.careerKey);
-              var subs = loadSubs();
-              subs[row.careerKey] = row;
-              saveSubs(subs);
-              showAlready(card, row);
-              return row;
+              return fetchRows().catch(function () {}).then(function () {
+                addRow(row);
+                var ck = row.career_key || career.careerKey;
+                setMyCareerKey(ck);
+                var subs = loadSubs();
+                subs[ck] = row;
+                saveSubs(subs);
+                showAlready(card, row);
+                return row;
+              });
             });
           }
           throw res.error;
         }
         var row = normalizeRow(res.data);
         if (!row) throw new Error('empty');
-        addRow(row);
-        setMyCareerKey(row.careerKey);
-        var subs = loadSubs();
-        subs[row.careerKey] = row;
-        saveSubs(subs);
-        try { localStorage.setItem(LS_NICK, nick); } catch (e) {}
-        showPublished(card, row);
+        return fetchRows().catch(function () {}).then(function () {
+          addRow(row);
+          var ck = row.career_key || career.careerKey;
+          setMyCareerKey(ck);
+          var subs = loadSubs();
+          subs[ck] = row;
+          saveSubs(subs);
+          try { localStorage.setItem(LS_NICK, nick); } catch (e) {}
+          showPublished(card, row);
+          if (window.__aligaFX) {
+            var pos = rankFor(row);
+            window.__aligaFX.celebrate({
+              kicker: pos === 1 ? 'NOVO LÍDER DO RANKING!' : 'Carreira no Ranking!',
+              title: pos === 1 ? 'TOP 1 · OVR ' + row.overall + '!' : '#' + pos + ' no Ranking · OVR ' + row.overall,
+              sub: nick + ' entrou oficialmente no ranking ao vivo de A Liga!',
+              icon: pos === 1 ? '👑' : '🏆',
+              tier: pos === 1 ? 'epic' : 'default',
+              sound: pos === 1 ? 'epic' : 'trophy'
+            });
+          }
+        });
       })
       .catch(function (e) {
-        if (btn) { btn.disabled = false; btn.textContent = t('submit') || 'Publish'; }
+        if (btn) { btn.disabled = false; btn.textContent = t('submit') || 'Publicar no ranking'; }
         showCardMsg(card, /duplicate key|23505/i.test(String((e && e.message) || '')) ? t('alreadyMsg') : t('publishError'), /duplicate/i.test(String((e && e.message) || '')) ? 'is-ok' : 'is-error');
       });
   }
@@ -1021,28 +1149,37 @@
   }
 
   // ---------- init e observers ----------
-  function handleSummaryNode(n) {
-    if (!n || n.nodeType !== 1) return;
-    if (n.getAttribute && n.getAttribute('data-career-phase') === 'summary') { injectCard(n); return; }
-    if (n.querySelectorAll) {
-      var subs = n.querySelectorAll('[data-career-phase="summary"]');
+  function scanSummaries() {
+    var subs = document.querySelectorAll('[data-career-phase="summary"]');
+    if (subs.length > 0) {
       for (var i = 0; i < subs.length; i++) injectCard(subs[i]);
+    } else {
+      cleanupStaleCards();
     }
   }
   function observeSummaries() {
-    if (!window.MutationObserver || !document.body) return;
-    var obs = new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) {
-        var m = muts[i];
-        if (!m.addedNodes || !m.addedNodes.length) continue;
-        for (var j = 0; j < m.addedNodes.length; j++) {
-          var n = m.addedNodes[j];
-          if (n.nodeType === 1) handleSummaryNode(n);
-          else if (n.querySelectorAll) { var subs = n.querySelectorAll('[data-career-phase="summary"]'); for (var k = 0; k < subs.length; k++) injectCard(subs[k]); }
+    window.addEventListener('aliga:state', function (ev) {
+      if (ev && ev.detail && ev.detail.state) {
+        latestGameState = ev.detail.state;
+        if (latestGameState.phase === 'summary') {
+          setTimeout(scanSummaries, 120);
+        } else {
+          cleanupStaleCards();
         }
       }
     });
-    obs.observe(document.body, { childList: true, subtree: true });
+    if (!window.MutationObserver || !document.body) return;
+    var sched = false;
+    var obs = new MutationObserver(function () {
+      if (sched) return;
+      sched = true;
+      window.requestAnimationFrame(function () {
+        sched = false;
+        scanSummaries();
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-career-phase'] });
+    scanSummaries();
   }
   function refreshListWhenOpen() {
     if (!runtime.modalOpen || !cfg.enabled) return;

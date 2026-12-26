@@ -475,7 +475,7 @@
       '<span class="aliga-gazeta-tag ' + h.tagClass + '">' + escapeHtml(h.tag) + '</span>' +
       '<p class="aliga-gazeta-text">' + escapeHtml(h.text) + '</p>' +
       '<span class="aliga-gazeta-meta">' + escapeHtml(h.meta) + '</span>' +
-      '<button type="button" class="aliga-gazeta-cardbtn" aria-label="Abrir Carta FIFA">🃏 Carta</button>';
+      '<button type="button" class="aliga-gazeta-cardbtn" aria-label="Abrir Carta A Liga">🃏 Carta</button>';
     var cardBtn = bar.querySelector('.aliga-gazeta-cardbtn');
     if (cardBtn) cardBtn.addEventListener('click', openLiveCardModal);
   }
@@ -618,8 +618,140 @@
     syncGazeta(s, catalog);
   }
 
-  /* ---------- Authentic FIFA Ultimate Team Shield Card Studio (6 Skins) ---------- */
+  /* ---------- Authentic Shield Card Studio: Classic + Earned Rare & Ultra Legendary Cards ---------- */
   var LS_SKIN = 'aliga:card:skin:v1';
+
+  var PRESTIGE_CARDS = [
+    {
+      id: 'god_8bd',
+      label: 'Deus do Futebol',
+      req: '8× Bola de Ouro ou OVR 97+',
+      icon: '💎',
+      swatch: '#FDE047',
+      bgTop: '#241B05',
+      bgMid: '#0D111A',
+      bgBot: '#050608',
+      border: '#FEF08A',
+      borderInner: 'rgba(250,204,21,0.65)',
+      ink: '#FFFBEB',
+      muted: '#FDE047',
+      accent: '#FEF08A',
+      jerseyMain: '#111622',
+      jerseyTrim: '#FEF08A',
+      rayColor: 'rgba(250,204,21,0.22)',
+      badgeText: '✦ CARD MÍTICO · DEUS DO FUTEBOL ✦',
+      isMythic: true,
+      unlock: function (c) { return (c.ballonDorCount || 0) >= 8 || (c.overall || 0) >= 97; }
+    },
+    {
+      id: 'ultra_90',
+      label: 'Ultra Lendário',
+      req: 'OVR 90+',
+      icon: '👑',
+      swatch: '#F59E0B',
+      bgTop: '#332206',
+      bgMid: '#181208',
+      bgBot: '#0A0805',
+      border: '#FACC15',
+      borderInner: 'rgba(250,204,21,0.55)',
+      ink: '#FFF8DC',
+      muted: '#FCD34D',
+      accent: '#FACC15',
+      jerseyMain: '#1E1608',
+      jerseyTrim: '#FACC15',
+      rayColor: 'rgba(250,204,21,0.18)',
+      badgeText: '★ CARD ULTRA LENDÁRIO · OVR 90+ ★',
+      isMythic: true,
+      unlock: function (c) { return (c.overall || 0) >= 90; }
+    },
+    {
+      id: 'rare_1000',
+      label: 'Escolhido 1/1.000',
+      req: 'Evento Lendário 1 em 1.000',
+      icon: '⚡',
+      swatch: '#38BDF8',
+      bgTop: '#0F2B46',
+      bgMid: '#111827',
+      bgBot: '#05080F',
+      border: '#7DD3FC',
+      borderInner: 'rgba(125,211,252,0.5)',
+      ink: '#F0F9FF',
+      muted: '#7DD3FC',
+      accent: '#7DD3FC',
+      jerseyMain: '#0C1E33',
+      jerseyTrim: '#7DD3FC',
+      rayColor: 'rgba(125,211,252,0.18)',
+      badgeText: '✦ CARD RARÍSSIMO · 1 EM 1.000 ✦',
+      isMythic: true,
+      unlock: function () { return !!(window.__aligaEvents && window.__aligaEvents.hasCareerLegendary()); }
+    },
+    {
+      id: 'ballon_king',
+      label: 'Rei da Bola de Ouro',
+      req: '3+ Bolas de Ouro',
+      icon: '🌟',
+      swatch: '#EAB308',
+      bgTop: '#FFF4B8',
+      bgMid: '#D9A018',
+      bgBot: '#6B4605',
+      border: '#FFFBEB',
+      borderInner: 'rgba(84,52,4,0.45)',
+      ink: '#1E1302',
+      muted: 'rgba(30,19,2,0.78)',
+      accent: '#1E1302',
+      jerseyMain: '#241703',
+      jerseyTrim: '#FFF4B8',
+      rayColor: 'rgba(255,255,255,0.22)',
+      badgeText: '★ CARD RARO · BOLA DE OURO ★',
+      isMythic: false,
+      unlock: function (c) { return (c.ballonDorCount || 0) >= 3 || (c.awards || 0) >= 4; }
+    },
+    {
+      id: 'emperor_15',
+      label: 'Imperador de Taças',
+      req: '15+ Títulos',
+      icon: '🏆',
+      swatch: '#10B981',
+      bgTop: '#0F4C36',
+      bgMid: '#0A291E',
+      bgBot: '#05120D',
+      border: '#F2BE22',
+      borderInner: 'rgba(242,190,34,0.48)',
+      ink: '#ECFDF5',
+      muted: '#FDE047',
+      accent: '#F2BE22',
+      jerseyMain: '#064E3B',
+      jerseyTrim: '#F2BE22',
+      rayColor: 'rgba(242,190,34,0.14)',
+      badgeText: '★ CARD RARO · IMPERADOR DE TAÇAS ★',
+      isMythic: false,
+      unlock: function (c) { return (c.titles || 0) >= 15; }
+    },
+    {
+      id: 'immortal_500',
+      label: 'Artilheiro Imortal',
+      req: '500+ Gols ou 250+ SG',
+      icon: '🔥',
+      swatch: '#EF4444',
+      bgTop: '#7F121D',
+      bgMid: '#3B080F',
+      bgBot: '#120306',
+      border: '#F59E0B',
+      borderInner: 'rgba(245,158,11,0.5)',
+      ink: '#FFF5F5',
+      muted: '#FDBA74',
+      accent: '#F59E0B',
+      jerseyMain: '#991B1B',
+      jerseyTrim: '#FDE047',
+      rayColor: 'rgba(245,158,11,0.16)',
+      badgeText: '★ CARD RARO · ARTILHEIRO IMORTAL ★',
+      isMythic: false,
+      unlock: function (c) {
+        return c.role === 'goalkeeper' ? (c.clean_sheets || 0) >= 250 : (c.goals || 0) >= 500;
+      }
+    }
+  ];
+
   var CARD_SKINS = [
     {
       id: 'gold',
@@ -636,7 +768,7 @@
       jerseyMain: '#1E1403',
       jerseyTrim: '#F9E28B',
       rayColor: 'rgba(255,255,255,0.16)',
-      badgeText: 'OURO RARO'
+      badgeText: 'OURO RARO · A LIGA'
     },
     {
       id: 'icon',
@@ -653,11 +785,11 @@
       jerseyMain: '#FFFFFF',
       jerseyTrim: '#C99628',
       rayColor: 'rgba(214,168,52,0.16)',
-      badgeText: 'ÍCONE A LIGA'
+      badgeText: 'ÍCONE · A LIGA'
     },
     {
       id: 'toty',
-      label: 'TOTY 26',
+      label: 'Seleção do Ano',
       swatch: '#1D4ED8',
       bgTop: '#16379C',
       bgMid: '#0A1A52',
@@ -673,8 +805,8 @@
       badgeText: 'SELEÇÃO DO ANO'
     },
     {
-      id: 'fc26',
-      label: 'EA FC Volt',
+      id: 'arena',
+      label: 'Arena Noturna',
       swatch: '#B8F500',
       bgTop: '#1C2430',
       bgMid: '#10151E',
@@ -687,7 +819,7 @@
       jerseyMain: '#141C27',
       jerseyTrim: '#B8F500',
       rayColor: 'rgba(184,245,0,0.10)',
-      badgeText: 'A LIGA FC 26'
+      badgeText: 'ARENA NOTURNA · A LIGA'
     },
     {
       id: 'hero',
@@ -704,7 +836,7 @@
       jerseyMain: '#B91C1C',
       jerseyTrim: '#F5C942',
       rayColor: 'rgba(255,255,255,0.10)',
-      badgeText: 'HERÓI DA LIGA'
+      badgeText: 'HERÓI · A LIGA'
     },
     {
       id: 'brasil',
@@ -725,6 +857,7 @@
     }
   ];
 
+  var ALL_SKINS = PRESTIGE_CARDS.concat(CARD_SKINS);
   var selectedSkinId = 'gold';
   try {
     var savedSkin = localStorage.getItem(LS_SKIN);
@@ -734,13 +867,21 @@
   } catch (_) {}
 
   function getSkin(id) {
-    for (var i = 0; i < CARD_SKINS.length; i++) {
-      if (CARD_SKINS[i].id === id) return CARD_SKINS[i];
+    for (var i = 0; i < ALL_SKINS.length; i++) {
+      if (ALL_SKINS[i].id === id) return ALL_SKINS[i];
     }
     return CARD_SKINS[0];
   }
 
-  function traceFifaShield(c, W, H, pad) {
+  function getUnlockedPrestige(career) {
+    var list = [];
+    for (var i = 0; i < PRESTIGE_CARDS.length; i++) {
+      if (PRESTIGE_CARDS[i].unlock(career)) list.push(PRESTIGE_CARDS[i]);
+    }
+    return list;
+  }
+
+  function traceShield(c, W, H, pad) {
     var x0 = pad, x1 = W - pad, xm = W / 2;
     var yTop = pad + 26;
     var yShoulder = pad + 92;
@@ -783,13 +924,11 @@
     c.strokeStyle = skin.jerseyTrim;
     c.stroke();
 
-    // Subtle chest stripe
     c.fillStyle = skin.jerseyTrim;
     c.globalAlpha = 0.22;
     c.fillRect(-50, -30, 100, 16);
     c.globalAlpha = 1;
 
-    // Jersey number
     c.fillStyle = skin.jerseyTrim;
     c.font = '700 84px "Teko", "Barlow Condensed", sans-serif';
     c.textAlign = 'center';
@@ -808,12 +947,10 @@
 
     c.clearRect(0, 0, W, H);
 
-    // Clip to authentic FIFA Shield Shape
     c.save();
-    traceFifaShield(c, W, H, 16);
+    traceShield(c, W, H, 16);
     c.clip();
 
-    // Metallic gradient fill
     var grad = c.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, skin.bgTop);
     grad.addColorStop(0.55, skin.bgMid);
@@ -821,32 +958,46 @@
     c.fillStyle = grad;
     c.fillRect(0, 0, W, H);
 
-    // Sunburst stadium rays behind upper portrait area
+    // Sunburst stadium rays
     c.save();
     c.translate(W * 0.56, 265);
     c.fillStyle = skin.rayColor;
-    for (var r = 0; r < 14; r++) {
-      c.rotate((Math.PI * 2) / 14);
+    for (var r = 0; r < 16; r++) {
+      c.rotate((Math.PI * 2) / 16);
       c.beginPath();
       c.moveTo(0, 0);
-      c.lineTo(-22, -460);
-      c.lineTo(22, -460);
+      c.lineTo(-20, -470);
+      c.lineTo(20, -470);
       c.closePath();
       c.fill();
     }
     c.restore();
 
     // Diagonal metallic sheen bands
-    c.strokeStyle = 'rgba(255,255,255,0.06)';
-    c.lineWidth = 3;
-    for (var dx = -H; dx < W + H; dx += 30) {
+    c.strokeStyle = skin.isMythic ? 'rgba(250,204,21,0.11)' : 'rgba(255,255,255,0.06)';
+    c.lineWidth = skin.isMythic ? 4 : 3;
+    for (var dx = -H; dx < W + H; dx += 28) {
       c.beginPath();
       c.moveTo(dx, 0);
       c.lineTo(dx + H * 0.65, H);
       c.stroke();
     }
 
-    // Bottom dark stat plate for Brasil skin readability
+    // Extra Mythic diamond corner facets for Ultra Legendary / God / 1-in-1000 cards
+    if (skin.isMythic) {
+      c.strokeStyle = skin.border;
+      c.globalAlpha = 0.28;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(W / 2, 46);
+      c.lineTo(W - 60, 265);
+      c.lineTo(W / 2, 460);
+      c.lineTo(60, 265);
+      c.closePath();
+      c.stroke();
+      c.globalAlpha = 1;
+    }
+
     if (skin.id === 'brasil') {
       var botGrad = c.createLinearGradient(0, 520, 0, H);
       botGrad.addColorStop(0, 'rgba(8,46,23,0.0)');
@@ -857,27 +1008,26 @@
     }
 
     // Top-center edition ribbon
-    c.fillStyle = skin.ink;
-    c.globalAlpha = 0.72;
+    c.fillStyle = skin.isMythic ? skin.border : skin.ink;
+    c.globalAlpha = skin.isMythic ? 0.96 : 0.74;
     c.font = '700 22px "Rajdhani", "Barlow Condensed", sans-serif';
     c.textAlign = 'center';
     c.fillText(skin.badgeText, W / 2, 74);
     c.globalAlpha = 1;
 
-    // LEFT COLUMN: Huge FIFA OVR + Position + Country + A LIGA Crest
+    // LEFT COLUMN: Huge OVR + Position + Country + A LIGA Crest
     c.textAlign = 'center';
-    c.fillStyle = skin.ink;
+    c.fillStyle = skin.isMythic ? skin.border : skin.ink;
     c.font = '700 144px "Teko", "Barlow Condensed", sans-serif';
     c.fillText(String(career.overall || 75), 148, 224);
 
+    c.fillStyle = skin.ink;
     c.font = '700 48px "Rajdhani", "Barlow Condensed", sans-serif';
     c.fillText(String(career.position || 'CA').toUpperCase(), 148, 276);
 
-    // Small divider line under position
     c.fillStyle = skin.borderInner;
     c.fillRect(102, 294, 92, 3);
 
-    // Country code / name
     var nat = String(career.country_code || career.country_name || 'PRO').toUpperCase().slice(0, 6);
     c.fillStyle = skin.ink;
     c.font = '700 32px "Rajdhani", "Barlow Condensed", sans-serif';
@@ -905,10 +1055,9 @@
     c.fillText('A', 32, 44);
     c.restore();
 
-    // RIGHT/CENTER: Custom Football Jersey with player shirt number
+    // Custom Football Jersey
     drawJerseySilhouette(c, 412, 272, skin, career.shirtNumber || 10);
 
-    // Horizontal Metallic Name Ribbon
     var textInkBottom = skin.id === 'brasil' ? '#FFFBEB' : skin.ink;
     var textMutedBottom = skin.id === 'brasil' ? '#FEF08A' : skin.muted;
     var divBottom = skin.id === 'brasil' ? 'rgba(254,240,138,0.45)' : skin.borderInner;
@@ -925,7 +1074,7 @@
     c.fillStyle = divBottom;
     c.fillRect(96, 534, W - 192, 3);
 
-    // Classic FIFA 6-Attribute Split Grid (3 left | vertical divider | 3 right)
+    // 6-Attribute Split Grid
     var isGK = career.role === 'goalkeeper';
     var leftStats = [
       { val: career.games || 0, label: 'JOG' },
@@ -938,13 +1087,11 @@
       { val: career.national_caps || 0, label: 'SEL' }
     ];
 
-    // Center vertical divider
     c.fillStyle = divBottom;
     c.fillRect(W / 2 - 1.5, 558, 3, 186);
 
     for (var i = 0; i < 3; i++) {
       var ry = 602 + i * 62;
-      // Left column
       c.textAlign = 'right';
       c.fillStyle = textInkBottom;
       c.font = '700 54px "Teko", "Barlow Condensed", sans-serif';
@@ -954,7 +1101,6 @@
       c.font = '700 34px "Rajdhani", "Barlow Condensed", sans-serif';
       c.fillText(leftStats[i].label, W / 2 - 96, ry - 5);
 
-      // Right column
       c.textAlign = 'right';
       c.fillStyle = textInkBottom;
       c.font = '700 54px "Teko", "Barlow Condensed", sans-serif';
@@ -965,27 +1111,38 @@
       c.fillText(rightStats[i].label, W / 2 + 136, ry - 5);
     }
 
-    // Bottom Nota & A Liga FC 26 footer
     c.fillStyle = divBottom;
     c.fillRect(190, 766, W - 380, 2);
 
     c.textAlign = 'center';
     c.fillStyle = textMutedBottom;
     c.font = '700 22px "Rajdhani", "Barlow Condensed", sans-serif';
-    c.fillText('NOTA ' + String(career.score || 0) + ' · A LIGA FC 26', W / 2, 804);
+    c.fillText('NOTA ' + String(career.score || 0) + ' · A LIGA', W / 2, 804);
 
     c.restore();
 
-    // Outer & Inner Shield Borders drawn crisp on top
-    traceFifaShield(c, W, H, 16);
-    c.lineWidth = 10;
+    traceShield(c, W, H, 16);
+    c.lineWidth = skin.isMythic ? 12 : 10;
     c.strokeStyle = skin.border;
     c.stroke();
 
-    traceFifaShield(c, W, H, 30);
+    traceShield(c, W, H, 30);
     c.lineWidth = 2.5;
     c.strokeStyle = skin.borderInner;
     c.stroke();
+  }
+
+  function countBallonDor(s) {
+    var seasons = (s && Array.isArray(s.seasons)) ? s.seasons : [];
+    var count = 0;
+    for (var i = 0; i < seasons.length; i++) {
+      var aw = seasons[i].awards || [];
+      for (var j = 0; j < aw.length; j++) {
+        var k = typeof aw[j] === 'string' ? aw[j] : (aw[j] && (aw[j].type || aw[j].key));
+        if (k === 'ballon_dor') count++;
+      }
+    }
+    return count;
   }
 
   function buildCareerFromState(s) {
@@ -1012,6 +1169,7 @@
     }
     var titles = countTrophies(s);
     var awards = countAwards(s);
+    var ballonDorCount = countBallonDor(s);
     var overall = getPeakOverall(s) || p.overall || 70;
     var score = overall * 20 + games
       + (isGK ? cleanSheets * 4 : goals * 5 + assists * 2)
@@ -1031,21 +1189,44 @@
       national_caps: nCaps,
       titles: titles,
       awards: awards,
+      ballonDorCount: ballonDorCount,
       country_code: (p.nationality && (p.nationality.iso_alpha2 || p.nationality.fifa_code)) || '',
       country_name: (p.nationality && p.nationality.name) || '',
       score: score
     };
   }
 
-  function buildCardStudioHTML(kicker, title, copyText) {
-    var skinBtns = CARD_SKINS.map(function (sk) {
+  function buildCardStudioHTML(career, activeId, kicker, title, copyText) {
+    var unlocked = getUnlockedPrestige(career);
+    var unlockedMap = {};
+    for (var u = 0; u < unlocked.length; u++) unlockedMap[unlocked[u].id] = true;
+
+    var prestigeBtns = PRESTIGE_CARDS.map(function (sk) {
+      var isOpen = !!unlockedMap[sk.id];
+      var isAct = isOpen && sk.id === activeId;
       return (
-        '<button type="button" class="aliga-skin-btn' + (sk.id === selectedSkinId ? ' is-active' : '') + '" data-skin="' + sk.id + '">' +
+        '<button type="button" class="aliga-skin-btn is-prestige' + (isAct ? ' is-active' : '') + (isOpen ? '' : ' is-locked') + '"' +
+        ' data-skin="' + sk.id + '"' + (isOpen ? '' : ' disabled') +
+        ' title="' + escapeHtml(sk.label + ' — ' + sk.req) + '">' +
+          '<span aria-hidden="true">' + (isOpen ? sk.icon : '🔒') + '</span>' +
+          '<span>' + escapeHtml(sk.label) + '</span>' +
+          '<small class="aliga-skin-req">' + escapeHtml(isOpen ? 'DESBLOQUEADO' : sk.req) + '</small>' +
+        '</button>'
+      );
+    }).join('');
+
+    var classicBtns = CARD_SKINS.map(function (sk) {
+      return (
+        '<button type="button" class="aliga-skin-btn' + (sk.id === activeId ? ' is-active' : '') + '" data-skin="' + sk.id + '">' +
           '<span class="aliga-skin-dot" style="background:' + sk.swatch + '"></span>' +
           '<span>' + escapeHtml(sk.label) + '</span>' +
         '</button>'
       );
     }).join('');
+
+    var earnedBanner = unlocked.length > 0
+      ? '<div class="aliga-earned-banner">★ VOCÊ DESBLOQUEOU ' + unlocked.length + ' CARD' + (unlocked.length === 1 ? ' LENDÁRIO' : 'S LENDÁRIOS') + ' NESTA CARREIRA: <strong>' + escapeHtml(unlocked[0].label) + '</strong>!</div>'
+      : '';
 
     return (
       '<div class="aliga-card-panel-head">' +
@@ -1054,31 +1235,40 @@
           '<h3 class="aliga-card-panel-title">' + escapeHtml(title) + '</h3>' +
         '</div>' +
       '</div>' +
-      '<div class="aliga-skin-bar" role="radiogroup" aria-label="Estilo da Carta FIFA">' + skinBtns + '</div>' +
+      earnedBanner +
+      '<div class="aliga-skin-group-label">★ Cards Raros &amp; Ultra Lendários (desbloqueados por mérito)</div>' +
+      '<div class="aliga-skin-bar" role="radiogroup" aria-label="Cards Lendários">' + prestigeBtns + '</div>' +
+      '<div class="aliga-skin-group-label">Estilos Clássicos A Liga</div>' +
+      '<div class="aliga-skin-bar" role="radiogroup" aria-label="Estilos Clássicos">' + classicBtns + '</div>' +
       '<div class="aliga-card-panel-body">' +
-        '<canvas class="aliga-card-canvas" aria-label="Carta FIFA A Liga FC 26"></canvas>' +
+        '<canvas class="aliga-card-canvas" aria-label="Carta Personalizada A Liga"></canvas>' +
         '<div class="aliga-card-actions">' +
           '<p class="aliga-card-copy">' + copyText + '</p>' +
-          '<button type="button" class="aliga-card-btn">⬇ Baixar Carta FIFA (PNG)</button>' +
+          '<button type="button" class="aliga-card-btn">⬇ Baixar Minha Carta (PNG)</button>' +
         '</div>' +
       '</div>'
     );
   }
 
-  function wireCardStudio(container, career) {
+  function wireCardStudio(container, career, initialSkinId) {
+    var activeId = initialSkinId || selectedSkinId;
     var canvas = container.querySelector('canvas');
-    drawALigaCard(canvas, career, selectedSkinId);
+    drawALigaCard(canvas, career, activeId);
 
-    var skinBtns = container.querySelectorAll('.aliga-skin-btn');
+    var skinBtns = container.querySelectorAll('.aliga-skin-btn:not(:disabled)');
     for (var i = 0; i < skinBtns.length; i++) {
       skinBtns[i].addEventListener('click', function (ev) {
         var id = ev.currentTarget.getAttribute('data-skin');
-        selectedSkinId = id;
-        try { localStorage.setItem(LS_SKIN, id); } catch (_) {}
-        for (var j = 0; j < skinBtns.length; j++) {
-          skinBtns[j].classList.toggle('is-active', skinBtns[j].getAttribute('data-skin') === id);
+        activeId = id;
+        if (CARD_SKINS.some(function (s) { return s.id === id; })) {
+          selectedSkinId = id;
+          try { localStorage.setItem(LS_SKIN, id); } catch (_) {}
         }
-        drawALigaCard(canvas, career, selectedSkinId);
+        var allBtns = container.querySelectorAll('.aliga-skin-btn');
+        for (var j = 0; j < allBtns.length; j++) {
+          allBtns[j].classList.toggle('is-active', allBtns[j].getAttribute('data-skin') === id);
+        }
+        drawALigaCard(canvas, career, activeId);
       });
     }
 
@@ -1086,15 +1276,15 @@
     btn.addEventListener('click', function () {
       var slug = String(career.surname || 'craque').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'craque';
       var a = document.createElement('a');
-      a.download = 'a-liga-fc-' + slug + '-' + selectedSkinId + '.png';
+      a.download = 'a-liga-' + slug + '-' + activeId + '.png';
       a.href = canvas.toDataURL('image/png');
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       if (window.__aligaFX) {
         window.__aligaFX.celebrate({
-          kicker: 'Carta FIFA Salva',
-          title: 'Carta ' + getSkin(selectedSkinId).label + ' baixada!',
+          kicker: 'Carta A Liga Salva',
+          title: 'Card ' + getSkin(activeId).label + ' baixado!',
           sub: 'Compartilhe seu OVR com a galera.',
           icon: '🃏',
           tier: 'pitch',
@@ -1110,6 +1300,9 @@
     if (!latestDetail || !latestDetail.state) return;
     var career = buildCareerFromState(latestDetail.state);
     if (!career) return;
+    var unlocked = getUnlockedPrestige(career);
+    var initialSkin = unlocked.length > 0 ? unlocked[0].id : selectedSkinId;
+
     if (!liveCardModalEl) {
       liveCardModalEl = document.createElement('div');
       liveCardModalEl.className = 'aliga-modal-backdrop';
@@ -1120,22 +1313,22 @@
       document.body.appendChild(liveCardModalEl);
     }
     liveCardModalEl.innerHTML =
-      '<div class="aliga-modal-box" role="dialog" aria-modal="true" aria-label="Carta FIFA ao vivo">' +
+      '<div class="aliga-modal-box" role="dialog" aria-modal="true" aria-label="Carta A Liga ao vivo">' +
         '<div class="aliga-modal-head">' +
           '<div>' +
-            '<p class="aliga-modal-kicker">A Liga FC 26 · Ao Vivo</p>' +
+            '<p class="aliga-modal-kicker">A Liga · Ao Vivo</p>' +
             '<h2 class="aliga-modal-title">Personalizar Minha Carta</h2>' +
           '</div>' +
           '<button type="button" class="aliga-modal-close" aria-label="Fechar">&times;</button>' +
         '</div>' +
         '<div style="padding:14px 16px 20px;overflow-y:auto">' +
-          buildCardStudioHTML('Card FIFA Personalizado', 'Escolha o estilo da carta', 'Troque entre os 6 estilos (Ouro Raro, Ícone, TOTY 26, EA FC Volt, Herói e Seleção BR). O maior <strong>OVR</strong> fica <strong>TOP 1</strong> no Ranking!') +
+          buildCardStudioHTML(career, initialSkin, 'Estúdio de Cartas A Liga', 'Cards Raros, Lendários & Clássicos', 'Atinja <strong>OVR 90+</strong> para desbloquear o <strong>Ultra Lendário</strong>, conquiste <strong>8× Bola de Ouro</strong> para virar <strong>Deus do Futebol</strong>, ou dê a sorte de um evento <strong>1 em 1.000</strong>!') +
         '</div>' +
       '</div>';
     liveCardModalEl.querySelector('.aliga-modal-close').addEventListener('click', function () {
       liveCardModalEl.hidden = true;
     });
-    wireCardStudio(liveCardModalEl, career);
+    wireCardStudio(liveCardModalEl, career, initialSkin);
     liveCardModalEl.hidden = false;
   }
 
@@ -1143,29 +1336,31 @@
     if (!summaryEl || summaryEl.__aligaCardInjected) return;
 
     var career = null;
-    if (window.__coperoRanking && typeof window.__coperoRanking.extractCareer === 'function') {
-      try { career = window.__coperoRanking.extractCareer(summaryEl); } catch (_) {}
-    }
-    if ((!career || !career.overall) && latestDetail && latestDetail.state) {
+    if (latestDetail && latestDetail.state) {
       career = buildCareerFromState(latestDetail.state);
+    }
+    if ((!career || !career.overall) && window.__coperoRanking && typeof window.__coperoRanking.extractCareer === 'function') {
+      try { career = window.__coperoRanking.extractCareer(summaryEl); } catch (_) {}
     }
     if (!career || !career.overall) {
       summaryEl.__aligaCardPending = false;
       return;
     }
-    if (latestDetail && latestDetail.state && latestDetail.state.player) {
-      career.shirtNumber = latestDetail.state.player.preferredNumber || 10;
-    }
     summaryEl.__aligaCardInjected = true;
+
+    var unlocked = getUnlockedPrestige(career);
+    var initialSkin = unlocked.length > 0 ? unlocked[0].id : selectedSkinId;
 
     var panel = document.createElement('section');
     panel.className = 'aliga-card-panel';
     panel.innerHTML = buildCardStudioHTML(
-      'Personalize Sua Carta FIFA',
-      'Carta Colecionável · A Liga FC 26',
-      'Escolha um dos <strong>6 estilos personalizados</strong> para a sua carta oficial de carreira (Ouro Raro, Ícone, TOTY 26, EA FC Volt, Herói ou Seleção BR). Lembre: <strong>o maior OVR fica TOP 1 no Ranking!</strong>'
+      career,
+      initialSkin,
+      unlocked.length > 0 ? 'Card Lendário Desbloqueado' : 'Personalize Sua Carta',
+      'Carta Oficial · A Liga',
+      'Termine com <strong>OVR 90+</strong> para liberar o card <strong>Ultra Lendário</strong>, <strong>8× Bola de Ouro</strong> para <strong>Deus do Futebol</strong> ou ative um evento raro <strong>1 em 1.000</strong>. Publique acima para disputar o <strong>TOP 1 de OVR</strong>!'
     );
-    wireCardStudio(panel, career);
+    wireCardStudio(panel, career, initialSkin);
     summaryEl.appendChild(panel);
   }
 
