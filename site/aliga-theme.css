@@ -2576,3 +2576,198 @@ footer {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   A LIGA — Career Simulator visual refinement
+   CSS-only layer. Keeps the existing React tree, game rules and interactions.
+   Direction: restrained football-management interface; clear hierarchy,
+   neutral surfaces, one muted pitch-green accent, minimal decoration.
+   ========================================================================== */
+
+:root.dark {
+  --background: 220 13% 7%;
+  --foreground: 210 14% 92%;
+  --card: 220 12% 11%;
+  --card-foreground: 210 14% 92%;
+  --surface: 220 11% 14%;
+  --surface-foreground: 210 14% 92%;
+  --popover: 220 13% 9%;
+  --popover-foreground: 210 14% 92%;
+  --primary: 116 15% 56%;
+  --primary-foreground: 220 18% 8%;
+  --secondary: 220 10% 17%;
+  --secondary-foreground: 210 10% 82%;
+  --muted: 220 10% 15%;
+  --muted-foreground: 215 8% 61%;
+  --accent: 220 10% 18%;
+  --accent-foreground: 210 14% 92%;
+  --selected: 116 15% 18%;
+  --selected-foreground: 116 22% 82%;
+  --border: 220 9% 22%;
+  --input: 220 9% 25%;
+  --ring: 116 15% 56%;
+}
+
+[data-career-phase] {
+  --career-bg: #101315;
+  --career-surface: #171c1e;
+  --career-surface-raised: #1c2224;
+  --career-border: #2b3436;
+  --career-text: #e7eae7;
+  --career-muted: #9aa5a0;
+  --career-accent: #829b79;
+  color: var(--career-text);
+  font-family: "Akt Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-career-phase] h1,
+[data-career-phase] h2,
+[data-career-phase] h3,
+[data-career-phase] h4 {
+  font-family: "Akt Variable", system-ui, sans-serif !important;
+  text-transform: none !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.15 !important;
+  text-wrap: balance;
+}
+
+[data-career-phase] p,
+[data-career-phase] label,
+[data-career-phase] small {
+  text-wrap: pretty;
+}
+
+[data-career-phase] article,
+[data-career-phase] [class*="bg-card"],
+[data-career-phase] [class*="bg-surface"],
+[data-career-phase] [class*="border-border"][class*="rounded-"] {
+  background-color: var(--career-surface) !important;
+  background-image: none !important;
+  border-color: var(--career-border) !important;
+  box-shadow: none !important;
+}
+
+[data-career-phase] article {
+  border-radius: 9px !important;
+}
+
+[data-career-phase] [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+[data-career-phase] [class*="drop-shadow"],
+[data-career-phase] [class*="shadow-"] {
+  filter: none !important;
+  text-shadow: none !important;
+}
+
+[data-career-phase] button[class*="bg-primary"] {
+  background: var(--career-accent) !important;
+  background-image: none !important;
+  color: #111712 !important;
+  border: 1px solid #9aaf93 !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[data-career-phase] button[class*="bg-primary"]:hover:not(:disabled) {
+  background: #91a88a !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+[data-career-phase] button[class*="border-"] {
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+[data-career-phase] button[class*="border-"]:hover:not(:disabled) {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: #63766a !important;
+}
+
+[data-career-phase] [role="radiogroup"] button[role="radio"] {
+  background: #1a2021 !important;
+  background-image: none !important;
+  border: 1px solid var(--career-border) !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  color: var(--career-muted);
+  font-family: inherit !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+[data-career-phase] [role="radiogroup"] button[role="radio"][aria-checked="true"] {
+  background: #29362d !important;
+  border-color: #718a70 !important;
+  color: #dce8d9 !important;
+  box-shadow: inset 0 0 0 1px rgba(130, 155, 121, .12) !important;
+}
+
+[data-career-phase] input,
+[data-career-phase] select,
+[data-career-phase] textarea {
+  background: #111617 !important;
+  color: var(--career-text) !important;
+  border-color: var(--career-border) !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+[data-career-phase] input:focus,
+[data-career-phase] select:focus,
+[data-career-phase] textarea:focus {
+  border-color: #829b79 !important;
+  outline-color: #829b79 !important;
+  box-shadow: 0 0 0 2px rgba(130, 155, 121, .16) !important;
+}
+
+[data-career-phase] img[src*="header2.jpg"] {
+  border: 1px solid var(--career-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+[data-career-phase] button:focus-visible,
+[data-career-phase] a:focus-visible,
+[data-career-phase] input:focus-visible,
+[data-career-phase] select:focus-visible,
+[data-career-phase] textarea:focus-visible {
+  outline: 2px solid #9aaf93 !important;
+  outline-offset: 3px !important;
+}
+
+[data-career-phase] ::selection {
+  background: rgba(130, 155, 121, .35);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  [data-career-phase] article {
+    border-radius: 8px !important;
+  }
+
+  [data-career-phase] button[class*="bg-primary"] {
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-career-phase] *,
+  [data-career-phase] *::before,
+  [data-career-phase] *::after {
+    scroll-behavior: auto !important;
+  }
+}
