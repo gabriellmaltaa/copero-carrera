@@ -4155,6 +4155,561 @@ main button[class*="bg-primary"]:active:not(:disabled),
   }
 }
 
+/* ============================================================================
+ * FLOODLIT NIGHT-STADIUM GLASS UI SYSTEM (Matched to Official Visual Mockups)
+ * - Full-bleed night football stadium canvas behind all screens
+ * - Floating frosted-glass capsule top header (strictly scoped to header.z-[400])
+ * - Mockup 1 Intro: left typography + 3 glass mode cards + skewed CTA, right gold-framed ball hero
+ * - Mockup 2 Identity: 3-column frosted glass studio + glowing emerald pitch & white-gold active pill
+ * - Zero overflow & crisp club-card typography on 360x680 mobile
+ * ============================================================================ */
+
+/* 1. Full-Bleed Floodlit Night Football Stadium Canvas */
+body {
+  position: relative;
+  background-color: #061422 !important;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #061422;
+  background-image:
+    linear-gradient(104deg, rgba(5, 16, 29, 0.92) 0%, rgba(7, 22, 38, 0.78) 40%, rgba(7, 22, 38, 0.36) 74%, rgba(5, 16, 29, 0.56) 100%),
+    linear-gradient(180deg, rgba(5, 16, 29, 0.42) 0%, rgba(5, 16, 29, 0.1) 45%, rgba(5, 16, 29, 0.62) 100%),
+    url('/media/hud/stadium-backdrop.webp');
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+#root,
+.app-layout,
+.app-layout-content,
+.app-layout-content > div.min-h-screen {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* 2. Floating Frosted-Glass Capsule Top Site Header (ONLY site nav header.z-[400]) */
+header.z-\[400\] {
+  left: 0 !important;
+  right: 0 !important;
+  top: 12px !important;
+  width: calc(100% - 32px) !important;
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  border-radius: 16px !important;
+  background-color: rgba(10, 26, 44, 0.68) !important;
+  background-image:
+    linear-gradient(180deg, rgba(245, 246, 238, 0.08) 0%, rgba(10, 26, 44, 0.04) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 40px rgba(3, 10, 20, 0.54) !important;
+}
+
+header.z-\[400\] > div {
+  max-width: none !important;
+  padding-inline: 18px !important;
+}
+
+/* Header limpo: somente Escudo + A LIGA à esquerda e o MENU da bola à direita (sem link "Jogo") */
+header.z-\[400\] nav,
+header.z-\[400\] button[aria-label="Abrir menu"] {
+  display: none !important;
+}
+
+/* Reset inner Wr <header> & <footer> inside main so they stay clean transparent glass! */
+main header {
+  position: relative !important;
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+  padding-top: 12px !important;
+  padding-bottom: 10px !important;
+}
+
+main footer {
+  background: transparent !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+/* Sleek Broadcast MENU Button with 3D Animated Ball inside Floating Header */
+header.z-\[400\] .aliga-ball-trigger {
+  height: 38px;
+  padding: 2px 14px 2px 4px;
+  border-radius: 10px !important;
+  border: 1.5px solid rgba(211, 168, 55, 0.82) !important;
+  background: linear-gradient(135deg, rgba(16, 44, 70, 0.88) 0%, rgba(2, 122, 70, 0.46) 100%) !important;
+  color: #F5F6EE !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 3px 0 rgba(5, 16, 29, 0.85),
+    0 8px 20px rgba(3, 10, 20, 0.48) !important;
+}
+
+header.z-\[400\] .aliga-ball-orb,
+header.z-\[400\] .aliga-ball-img {
+  width: 30px;
+  height: 30px;
+}
+
+/* Tighter Desktop Vertical Rhythm so Intro, Identity & Career fit cleanly inside 1280x720 */
+@media (min-width: 1024px) {
+  .app-layout-content {
+    padding-bottom: 18px !important;
+  }
+  main {
+    padding-top: 18px !important;
+    padding-bottom: 14px !important;
+  }
+  [data-career-phase="identity"] section > div {
+    height: min(604px, calc(100svh - 102px)) !important;
+    min-height: 510px !important;
+    max-height: calc(100svh - 102px) !important;
+  }
+  /* Career panel sits under the news ticker, so reserve its height too */
+  [data-career-phase="career"] section > div.bg-card {
+    height: min(640px, calc(100svh - 168px)) !important;
+    min-height: 500px !important;
+    max-height: calc(100svh - 168px) !important;
+  }
+  /* Keep all Oferta de base club cards on ONE clean horizontal row on Desktop */
+  [data-career-phase="career"] .grid:has(> button[aria-label^="Assinar com"]),
+  [data-career-phase="career"] .grid:has(> button[aria-label^="Sign with"]),
+  [data-career-phase="career"] .grid:has(> button[aria-label^="Firmar con"]) {
+    grid-template-columns: none !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  [data-career-phase="career"] .grid > button[aria-label^="Assinar com"],
+  [data-career-phase="career"] .grid > button[aria-label^="Sign with"],
+  [data-career-phase="career"] .grid > button[aria-label^="Firmar con"] {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    padding: 8px 6px !important;
+  }
+  [data-career-phase="career"] .grid > button[aria-label^="Assinar com"] span.h-8,
+  [data-career-phase="career"] .grid > button[aria-label^="Sign with"] span.h-8,
+  [data-career-phase="career"] .grid > button[aria-label^="Firmar con"] span.h-8 {
+    height: auto !important;
+    min-height: 2rem;
+    line-height: 1.08 !important;
+  }
+  [data-career-phase="career"] .grid > button[aria-label^="Assinar com"] span.font-bold,
+  [data-career-phase="career"] .grid > button[aria-label^="Sign with"] span.font-bold,
+  [data-career-phase="career"] .grid > button[aria-label^="Firmar con"] span.font-bold {
+    font-size: 11.5px !important;
+  }
+  [data-career-phase="career"] .grid > button[aria-label^="Assinar com"] .lg\:flex-row,
+  [data-career-phase="career"] .grid > button[aria-label^="Sign with"] .lg\:flex-row,
+  [data-career-phase="career"] .grid > button[aria-label^="Firmar con"] .lg\:flex-row {
+    flex-direction: column !important;
+    gap: 2px !important;
+    max-width: 100%;
+  }
+  [data-career-phase="career"] .grid > button[aria-label^="Assinar com"] [aria-hidden="true"],
+  [data-career-phase="career"] .grid > button[aria-label^="Sign with"] [aria-hidden="true"],
+  [data-career-phase="career"] .grid > button[aria-label^="Firmar con"] [aria-hidden="true"] {
+    display: none !important;
+  }
+}
+
+/* 3. MOCKUP 1 — INTRO SCREEN (Left Copy + 3 Glass Mode Cards + Emerald CTA | Right Slanted Gold-Framed Hero) */
+[data-career-phase="intro"] {
+  padding-top: 12px;
+}
+
+@media (min-width: 1024px) {
+  [data-career-phase="intro"] .lg\:col-span-7 {
+    order: 1;
+  }
+  [data-career-phase="intro"] .lg\:col-span-5 {
+    order: 2;
+  }
+}
+
+/* Gold Eyebrow Bar + Label (MODO CARREIRA · A LIGA) */
+[data-career-phase="intro"] p.uppercase.tracking-widest {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #D3A837 !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.16em !important;
+}
+
+[data-career-phase="intro"] p.uppercase.tracking-widest::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F2CF66 0%, #D3A837 100%);
+  box-shadow: 0 0 10px rgba(211, 168, 55, 0.55);
+}
+
+/* Intro Display Headline */
+[data-career-phase="intro"] h1 {
+  color: #F5F6EE !important;
+  font-size: clamp(2.5rem, 4.8vw, 4.1rem) !important;
+  line-height: 0.92 !important;
+  letter-spacing: 0.02em !important;
+  text-shadow: 0 8px 28px rgba(3, 10, 20, 0.72);
+}
+
+/* Frosted Glass Language Switcher Capsule (STRICTLY div.inline-flex so primary buttons are untouched!) */
+[data-career-phase="intro"] div.inline-flex.rounded-full {
+  background: rgba(12, 32, 52, 0.72) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  padding: 3px !important;
+}
+
+[data-career-phase="intro"] div.inline-flex.rounded-full button[aria-pressed="false"] {
+  background: transparent !important;
+  color: #CBD8E6 !important;
+}
+
+[data-career-phase="intro"] div.inline-flex.rounded-full button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #049C5A 0%, #027A46 100%) !important;
+  color: #F5F6EE !important;
+  border: 1px solid #D3A837 !important;
+  box-shadow: 0 2px 10px rgba(2, 122, 70, 0.45) !important;
+}
+
+/* Guarantee Bright Emerald + Gold Primary CTA on Intro (Começar Carreira) */
+[data-career-phase="intro"] button[class*="bg-primary"] {
+  border-radius: 13px !important;
+  border: 1.5px solid #D3A837 !important;
+  background: linear-gradient(180deg, #05A862 0%, #027A46 56%, #015430 100%) !important;
+  color: #F5F6EE !important;
+  box-shadow:
+    inset 0 2px 0 rgba(245, 246, 238, 0.36),
+    0 5px 0 #01351E,
+    0 14px 28px rgba(2, 122, 70, 0.38) !important;
+}
+
+/* Keep [COMEÇAR CARREIRA] and [Trophy] Side-by-Side on ONE Row on Both Desktop & Mobile! */
+[data-career-phase="intro"] .flex.flex-col.justify-center.gap-3.pt-2 {
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+
+[data-career-phase="intro"] .flex.flex-col.justify-center.gap-3.pt-2 > button {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: 280px;
+}
+
+[data-career-phase="intro"] .flex.flex-col.justify-center.gap-3.pt-2 > div {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+
+/* 3 Spacious Frosted-Glass Mode Cards (INTENSA | NORMAL | EXPRESSA) matching Mockup 1 */
+[data-career-phase="intro"] [role="radiogroup"] {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 560px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-career-phase="intro"] [role="radiogroup"] button[role="radio"] {
+  min-height: 64px !important;
+  padding: 10px 8px !important;
+  border-radius: 12px !important;
+  background: rgba(13, 33, 54, 0.58) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #E2ECF5 !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 22px rgba(3, 10, 20, 0.42) !important;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s var(--ease-out), background 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-career-phase="intro"] [role="radiogroup"] button[role="radio"]:hover {
+    transform: translateY(-2px);
+    border-color: rgba(211, 168, 55, 0.6) !important;
+    background: rgba(16, 42, 68, 0.72) !important;
+    color: #F5F6EE !important;
+  }
+}
+
+[data-career-phase="intro"] [role="radiogroup"] button[role="radio"][aria-checked="true"] {
+  background: linear-gradient(180deg, rgba(4, 152, 88, 0.94) 0%, rgba(2, 106, 61, 0.98) 100%) !important;
+  color: #F5F6EE !important;
+  border: 1.5px solid #D3A837 !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    0 4px 0 #013F23,
+    0 0 28px rgba(2, 122, 70, 0.45),
+    0 12px 26px rgba(3, 10, 20, 0.5) !important;
+}
+
+/* Iconic Slanted Championship Gold HUD Frame around Hero Match Ball Photo (Mockup 1) */
+[data-career-phase="intro"] .lg\:col-span-5 > div {
+  position: relative;
+  padding: 10px !important;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(211, 168, 55, 0.62) 0%, rgba(211, 168, 55, 0.12) 42%, rgba(211, 168, 55, 0.18) 68%, rgba(242, 207, 102, 0.72) 100%);
+  box-shadow:
+    0 24px 64px rgba(3, 10, 20, 0.78),
+    0 0 40px rgba(211, 168, 55, 0.22);
+  transform: perspective(900px) rotateY(-6deg) skewX(-3.5deg);
+  transition: transform 0.4s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-career-phase="intro"] .lg\:col-span-5 > div:hover {
+    transform: perspective(900px) rotateY(-2deg) skewX(-1.5deg) translateY(-3px);
+  }
+}
+
+[data-career-phase="intro"] .lg\:col-span-5 > div::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(211, 168, 55, 0.42);
+  pointer-events: none;
+}
+
+[data-career-phase="intro"] img[src*="header2.jpg"] {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  border: 1.5px solid rgba(242, 207, 102, 0.62) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 18px 44px rgba(3, 10, 20, 0.72) !important;
+}
+
+/* Frosted Glass Trophy Achievements Button beside Primary CTA */
+[data-career-phase="intro"] button[aria-label*="onquista"],
+[data-career-phase="intro"] button[aria-label*="chievement"],
+[data-career-phase="intro"] button[aria-label*="ogro"] {
+  border-radius: 12px !important;
+  border: 1.5px solid rgba(211, 168, 55, 0.64) !important;
+  background: linear-gradient(180deg, rgba(20, 46, 72, 0.78) 0%, rgba(10, 26, 44, 0.9) 100%) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #F2CF66 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 4px 0 #05111E,
+    0 10px 22px rgba(3, 10, 20, 0.45) !important;
+}
+
+/* 4. MOCKUP 2 — IDENTITY SCREEN (3-Column Frosted Stadium Glass Panel + Glowing Pitch) */
+[data-career-phase="identity"] section > div,
+[data-career-phase="career"] section > div.bg-card,
+[data-career-phase="summary"] section > div.bg-card {
+  background: rgba(10, 27, 45, 0.7) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 32px 84px rgba(3, 10, 20, 0.72) !important;
+}
+
+[data-career-phase="identity"] main header h1,
+[data-career-phase="identity"] section > div > header h1 {
+  font-family: var(--aliga-font-display) !important;
+  font-size: clamp(1.9rem, 3.2vw, 2.55rem) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  color: #F5F6EE !important;
+}
+
+[data-career-phase="identity"] section > div > header::before {
+  content: "";
+  display: block;
+  width: 26px;
+  height: 3px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F2CF66 0%, #D3A837 100%);
+  box-shadow: 0 0 10px rgba(211, 168, 55, 0.55);
+}
+
+/* Subtle Frosted Column Dividers on Desktop 3-Column Identity Studio */
+@media (min-width: 1024px) {
+  [data-career-phase="identity"] .grid-cols-\[2fr_3fr_2fr\] > div:not(:last-child) {
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    padding-right: 1.5rem;
+  }
+}
+
+/* Column 1 — Jersey Pedestal Glow, Visible Pre-Selection Silhouette & Frosted Inputs */
+[data-career-phase="identity"] .kit-preview {
+  filter:
+    drop-shadow(0 0 1px rgba(245, 246, 238, 0.42))
+    drop-shadow(0 16px 26px rgba(2, 122, 70, 0.34));
+}
+
+[data-career-phase="identity"] input {
+  background: rgba(15, 37, 60, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #F5F6EE !important;
+  border-radius: 10px !important;
+}
+
+[data-career-phase="identity"] input:focus {
+  border-color: #D3A837 !important;
+  box-shadow: 0 0 0 3px rgba(211, 168, 55, 0.2) !important;
+}
+
+/* Column 2 — Seamless Frosted Country Cards + Emerald/Gold Selected Country */
+[data-career-phase="identity"] .bg-surface.rounded-2xl {
+  background: transparent !important;
+  border: none !important;
+  padding: 2px !important;
+}
+
+[data-career-phase="identity"] .grid.grid-cols-2 button[aria-pressed] {
+  background: rgba(16, 39, 62, 0.58) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 10px !important;
+  color: #E5EFF8 !important;
+}
+
+[data-career-phase="identity"] .grid.grid-cols-2 button[aria-pressed="true"] {
+  background: linear-gradient(90deg, rgba(2, 122, 70, 0.92) 0%, rgba(1, 88, 50, 0.94) 100%) !important;
+  border-color: #D3A837 !important;
+  color: #F5F6EE !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 0 20px rgba(2, 122, 70, 0.42) !important;
+}
+
+/* Column 3 — Glowing Tactical Emerald Pitch + Luminous Off-White/Gold Active Position Pill (Mockup 2) */
+[data-career-phase="identity"] .from-emerald-950 {
+  background: linear-gradient(180deg, rgba(2, 66, 40, 0.78) 0%, rgba(2, 46, 28, 0.88) 100%) !important;
+  border: 1.5px solid rgba(110, 231, 183, 0.34) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 0 34px rgba(2, 122, 70, 0.32),
+    0 14px 32px rgba(3, 10, 20, 0.52) !important;
+}
+
+[data-career-phase="identity"] .from-emerald-950 button[aria-pressed="false"] {
+  background: rgba(6, 44, 30, 0.84) !important;
+  border: 1px solid rgba(134, 239, 172, 0.42) !important;
+  color: #F5F6EE !important;
+  box-shadow: 0 3px 10px rgba(3, 10, 20, 0.45);
+}
+
+[data-career-phase="identity"] .from-emerald-950 button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F6EE 100%) !important;
+  border: 2px solid #D3A837 !important;
+  color: #0C243C !important;
+  font-weight: 800 !important;
+  box-shadow:
+    0 0 0 4px rgba(211, 168, 55, 0.26),
+    0 0 22px rgba(245, 246, 238, 0.65),
+    0 6px 16px rgba(3, 10, 20, 0.55) !important;
+}
+
+/* Preferred Foot Toggle & Secondary Outline Buttons (VOLTAR pill) */
+[data-career-phase="identity"] footer button[class*="border-"],
+[data-career-phase="identity"] button[class*="variant-outline"] {
+  border-radius: 999px !important;
+  background: rgba(14, 34, 56, 0.68) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #F5F6EE !important;
+}
+
+/* 5. Mobile Floating Header Full Width & 360px Club Offer Card Crispness Fix */
+@media (max-width: 640px) {
+  header.z-\[400\] {
+    left: 0 !important;
+    right: 0 !important;
+    top: 8px !important;
+    width: calc(100% - 20px) !important;
+    max-width: none !important;
+    border-radius: 14px !important;
+  }
+
+  header.z-\[400\] > div {
+    padding-inline: 12px !important;
+  }
+
+  [data-career-phase="intro"] [role="radiogroup"] {
+    gap: 8px !important;
+  }
+
+  [data-career-phase="intro"] [role="radiogroup"] button[role="radio"] {
+    min-height: 52px !important;
+    padding: 8px 4px !important;
+    font-size: 11.5px !important;
+    letter-spacing: 0.04em !important;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Small phones: keep the intro headline and eyebrow crisp without wrapping */
+  [data-career-phase="intro"] p.uppercase.tracking-widest {
+    white-space: nowrap !important;
+    gap: 6px !important;
+    font-size: 10px !important;
+  }
+  [data-career-phase="intro"] p.uppercase.tracking-widest::before {
+    width: 16px !important;
+  }
+  [data-career-phase="intro"] h1 {
+    font-size: clamp(1.85rem, 9.6vw, 2.5rem) !important;
+    line-height: 0.95 !important;
+  }
+  /* Give narrow 360px 3-column club offer cards clean breathing room for "Brasileirão Série B" */
+  [data-career-phase="career"] section > div:first-child > div.flex.flex-col > div:nth-child(3) button {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+
+  [data-career-phase="career"] section > div:first-child > div.flex.flex-col > div:nth-child(3) button div {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  [data-career-phase="career"] section > div:first-child > div.flex.flex-col > div:nth-child(3) button span {
+    font-size: 9px !important;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+}
+
 /* Accessibility: Reduced motion snaps directly to final state */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -4168,4 +4723,11 @@ main button[class*="bg-primary"]:active:not(:disabled),
   .aliga-card-3d-wrap {
     transform: none !important;
   }
+}
+
+/* Short phones (<= 680px tall): compact 3D ball menu so all 6 actions fit without scrolling */
+@media (max-height: 680px) {
+  .aliga-ball-menu-grid { gap: 7px; }
+  .aliga-menu-3d-btn { min-height: 48px; padding-top: 7px; padding-bottom: 7px; }
+  .aliga-ball-menu-foot { display: none; }
 }

@@ -444,8 +444,8 @@
               if (authBtn) authBtn.click();
             }
           } else if (action === 'home') {
-            var brandLink = document.querySelector('header a[aria-label="A Liga"]');
-            if (brandLink) brandLink.click();
+            closeBallMenu();
+            window.location.assign('/');
           }
         });
       });
