@@ -5522,16 +5522,31 @@ main [role="radiogroup"] button[role="radio"][aria-checked="true"] {
   [data-career-phase="summary"] .career-history-row {
     padding-left: 0 !important;
     padding-right: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  [data-career-phase="career"] .career-history-row > div,
+  [data-career-phase="summary"] .career-history-row > div,
+  [data-career-phase="career"] .career-history-row .z-10,
+  [data-career-phase="summary"] .career-history-row .z-10 {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
   }
   [data-career-phase="career"] .career-history-row div.px-2,
   [data-career-phase="summary"] .career-history-row div.px-2 {
-    padding-left: 6px !important;
-    padding-right: 6px !important;
+    padding-left: 5px !important;
+    padding-right: 5px !important;
     gap: 4px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
   }
   [data-career-phase="career"] .career-history-row .flex.min-w-0.flex-1,
   [data-career-phase="summary"] .career-history-row .flex.min-w-0.flex-1 {
     flex: 1 1 0% !important;
+    width: 0 !important;
     min-width: 0 !important;
     overflow: hidden !important;
     margin-right: 4px !important;
@@ -5539,6 +5554,8 @@ main [role="radiogroup"] button[role="radio"][aria-checked="true"] {
   [data-career-phase="career"] .career-history-row .truncate,
   [data-career-phase="summary"] .career-history-row .truncate {
     display: block !important;
+    flex: 1 1 0% !important;
+    width: 0 !important;
     min-width: 0 !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -5569,7 +5586,7 @@ main [role="radiogroup"] button[role="radio"][aria-checked="true"] {
   [data-career-phase="summary"] .order-2 div.grid[class*="grid-cols-["]:not(.grid-cols-1),
   [data-career-phase="career"] section > div:first-child > div.flex.flex-col > div:nth-child(2) div.grid[class*="grid-cols-["]:not(.grid-cols-1),
   [data-career-phase="summary"] section:not(.aliga-card-panel) > div:first-child > div.flex.flex-col > div:nth-child(2) div.grid[class*="grid-cols-["]:not(.grid-cols-1) {
-    grid-template-columns: 25px 35px 27px 25px !important;
+    grid-template-columns: 24px 35px 27px 27px !important;
     gap: 2px !important;
     font-size: 10px !important;
     letter-spacing: -0.01em !important;
@@ -5578,7 +5595,18 @@ main [role="radiogroup"] button[role="radio"][aria-checked="true"] {
   [data-career-phase="summary"] .career-history-row div.grid[class*="grid-cols-["] > div:first-child {
     width: 24px !important;
     min-width: 24px !important;
-    font-size: 10.5px !important;
+    font-size: 10px !important;
+  }
+  [data-career-phase="career"] .career-history-row div.grid[class*="grid-cols-["] img,
+  [data-career-phase="career"] .career-history-row div.grid[class*="grid-cols-["] svg,
+  [data-career-phase="summary"] .career-history-row div.grid[class*="grid-cols-["] img,
+  [data-career-phase="summary"] .career-history-row div.grid[class*="grid-cols-["] svg {
+    width: 9px !important;
+    height: 9px !important;
+  }
+  [data-career-phase="career"] .career-history-row div.grid[class*="grid-cols-["] span,
+  [data-career-phase="summary"] .career-history-row div.grid[class*="grid-cols-["] span {
+    font-size: 10px !important;
   }
 }
 
