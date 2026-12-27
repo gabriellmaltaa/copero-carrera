@@ -82,7 +82,7 @@ body {
   min-height: 100dvh;
 }
 
-/* Modern Obsidian Stadium Floodlight Canvas — clean ambient light, zero noisy stripes */
+/* Cinematic State-Reactive Stadium Atmosphere (sites-cinematograficos §4) */
 .app-layout-content {
   position: relative;
   min-height: calc(100dvh - 56px);
@@ -92,6 +92,21 @@ body {
     radial-gradient(76% 38% at 50% -4%, rgba(196, 248, 42, 0.085), transparent 64%),
     radial-gradient(56% 34% at 86% 14%, rgba(244, 194, 69, 0.075), transparent 62%),
     radial-gradient(58% 38% at 12% 76%, rgba(52, 211, 153, 0.055), transparent 66%);
+  transition: background-color 0.55s var(--ease-out);
+}
+
+body[data-aliga-tier="elite"] .app-layout-content {
+  background-image:
+    radial-gradient(82% 42% at 50% -4%, rgba(52, 211, 153, 0.13), transparent 65%),
+    radial-gradient(56% 36% at 86% 12%, rgba(196, 248, 42, 0.1), transparent 62%),
+    radial-gradient(54% 38% at 14% 78%, rgba(244, 194, 69, 0.07), transparent 66%);
+}
+
+body[data-aliga-tier="legend"] .app-layout-content {
+  background-image:
+    radial-gradient(86% 46% at 50% -6%, rgba(244, 194, 69, 0.18), transparent 65%),
+    radial-gradient(58% 36% at 86% 14%, rgba(253, 230, 138, 0.11), transparent 62%),
+    radial-gradient(54% 38% at 12% 78%, rgba(196, 248, 42, 0.075), transparent 66%);
 }
 
 /* Shared Crisp Vector SVG Icon Sizing */
@@ -2609,6 +2624,226 @@ footer {
   .aliga-google-btn {
     width: 32px;
     padding: 0;
+  }
+}
+
+/* ============================================================================
+ * Cinematic Buttons, Glare Sweeps, Tables & Broadcast HUDs
+ * Inspired by matheusbattisti/sites-cinematograficos (GPU transform/opacity only,
+ * seamless hero edges, crisp SVG icons, equalized desktop + mobile craft)
+ * ============================================================================ */
+
+/* Cinematic Diagonal Light Sweep on Primary CTAs (GPU transform only) */
+main button[class*="bg-primary"]::after,
+.aliga-card-btn::after,
+.aliga-auth-submit::after,
+.aliga-legend-btn::after,
+.cr-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  transform: translateX(-180%) skewX(-22deg);
+  pointer-events: none;
+  transition: transform 0.62s var(--ease-out);
+}
+
+.aliga-card-btn,
+.aliga-auth-submit,
+.aliga-legend-btn,
+.cr-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  main button[class*="bg-primary"]:hover:not(:disabled)::after,
+  .aliga-card-btn:hover:not(:disabled)::after,
+  .aliga-auth-submit:hover:not(:disabled)::after,
+  .aliga-legend-btn:hover:not(:disabled)::after,
+  .cr-btn:hover:not(:disabled)::after {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+/* Unified Machined Segmented Tray for Intro Mode Selector (Intensa / Normal / Expressa) */
+[data-career-phase="intro"] [role="radiogroup"] {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 5px !important;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.038);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 26px rgba(0, 0, 0, 0.36);
+}
+
+[data-career-phase="intro"] [role="radiogroup"] button[role="radio"] {
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  padding: 8px 16px !important;
+  min-height: 40px;
+  color: #a6b6cc;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-career-phase="intro"] [role="radiogroup"] button[role="radio"]:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+}
+
+[data-career-phase="intro"] [role="radiogroup"] button[role="radio"][aria-checked="true"] {
+  background: linear-gradient(180deg, #d8ff3e 0%, #a8e600 100%) !important;
+  color: #070b03 !important;
+  border-color: rgba(235, 255, 145, 0.88) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    0 2px 0 var(--aliga-lime-deep),
+    0 8px 18px rgba(168, 230, 0, 0.22) !important;
+}
+
+/* Native Secondary / Outline & Intro Achievements Buttons — unified obsidian hardware */
+[data-career-phase="intro"] button[aria-label*="onquista"],
+[data-career-phase="intro"] button[aria-label*="chievement"],
+[data-career-phase="intro"] button[aria-label*="ogro"],
+[data-career-phase="career"] button[aria-label*="onquista"],
+[data-career-phase="career"] button[aria-label*="chievement"],
+[data-career-phase="career"] button[aria-label*="ogro"],
+[data-career-phase="summary"] button[aria-label*="onquista"] {
+  border-radius: 11px !important;
+  border: 1px solid rgba(244, 194, 69, 0.36) !important;
+  background: linear-gradient(180deg, rgba(244, 194, 69, 0.14) 0%, rgba(16, 22, 33, 0.92) 100%) !important;
+  color: var(--aliga-gold-hi) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+  transition: transform 0.18s var(--ease-out), border-color 0.18s var(--ease-out), background 0.18s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-career-phase="intro"] button[aria-label*="onquista"]:hover,
+  [data-career-phase="career"] button[aria-label*="onquista"]:hover {
+    transform: translateY(-2px);
+    border-color: rgba(244, 194, 69, 0.72) !important;
+    background: linear-gradient(180deg, rgba(244, 194, 69, 0.24) 0%, rgba(22, 29, 43, 0.96) 100%) !important;
+  }
+}
+
+/* Seamless Cinematic Intro Hero (no harsh rectangular photo edge per sites-cinematograficos) */
+@keyframes aliga-hero-reveal {
+  from { opacity: 0; transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+[data-career-phase="intro"] img[src*="header2.jpg"] {
+  border: none !important;
+  border-radius: 18px !important;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72) !important;
+  -webkit-mask-image: radial-gradient(96% 94% at 50% 48%, #000 72%, rgba(0, 0, 0, 0.55) 90%, transparent 100%);
+  mask-image: radial-gradient(96% 94% at 50% 48%, #000 72%, rgba(0, 0, 0, 0.55) 90%, transparent 100%);
+  animation: aliga-hero-reveal 0.65s var(--ease-out) both;
+}
+
+/* Active Roulette Wheel subtle kinetic rotation */
+.aliga-tool-btn.aliga-roulette-btn .aliga-ui-svg {
+  transition: transform 0.45s var(--ease-out);
+}
+
+.aliga-tool-btn.aliga-roulette-btn.is-active .aliga-ui-svg {
+  transform: rotate(180deg);
+}
+
+/* ============================================================================
+ * Beautified Broadcast Career Timeline Table & Player OVR HUD
+ * ============================================================================ */
+
+/* Career Timeline Column Header Strip (IDADE | CLUBE | OVR | JOGOS | GOLS | AST) */
+[data-career-phase="career"] .select-none.uppercase.tracking-wider,
+[data-career-phase="summary"] .select-none.uppercase.tracking-wider {
+  padding: 6px 4px 7px !important;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #8b9db6 !important;
+  font-family: var(--aliga-font-ui);
+  letter-spacing: 0.1em !important;
+}
+
+/* Career Timeline Season Rows — sculpted broadcast table strips */
+[data-career-phase="career"] [style*="grid-row"] > div > div,
+[data-career-phase="summary"] [style*="grid-row"] > div > div {
+  border-radius: 9px;
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+}
+
+/* Crisp Glossy Specular OVR Rating Plates across Player HUD & Timeline */
+[data-career-phase="career"] [class*="tabular-nums"][class*="rounded-"],
+[data-career-phase="summary"] [class*="tabular-nums"][class*="rounded-"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Sculpted Desafios SVG Badges */
+.aliga-mission-badge .aliga-ui-svg {
+  width: 19px;
+  height: 19px;
+  color: #98a8be;
+}
+
+.aliga-mission-item.is-done .aliga-mission-badge .aliga-ui-svg {
+  color: #090c10;
+}
+
+/* Ranking Standings Table Header & Row Polish */
+.cr-table-head {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 12px 7px 11px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--aliga-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8394ad;
+}
+
+.cr-table-head span:first-child,
+.cr-table-head span:last-child {
+  text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cr-row:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    transform: translateY(-1px);
+  }
+}
+
+.cr-row {
+  transition: transform 0.18s var(--ease-out), background 0.18s var(--ease-out), border-color 0.18s var(--ease-out) !important;
+}
+
+/* Equalized Mobile Mode Selector Sizing (fits 360px phones cleanly without wrap) */
+@media (max-width: 480px) {
+  [data-career-phase="intro"] [role="radiogroup"] {
+    width: 100%;
+    justify-content: space-between;
+  }
+  [data-career-phase="intro"] [role="radiogroup"] button[role="radio"] {
+    flex: 1 1 0;
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.04em !important;
   }
 }
 

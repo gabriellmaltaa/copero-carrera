@@ -209,7 +209,25 @@
     target: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
     card: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M9.5 11.5h5M12 9v5"/></svg>',
     lock: '<svg class="aliga-ui-svg is-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
-    download: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>'
+    download: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+    ball: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="12 7.5 15.8 10.3 14.3 14.8 9.7 14.8 8.2 10.3"/><path d="M12 3v4.5M20.6 9.2l-4.8 1.1M17.3 19.3l-3-4.5M6.7 19.3l3-4.5M3.4 9.2l4.8 1.1"/></svg>',
+    flame: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c.6 3.4-2.5 5.4-2.5 8.5 0 1.4 1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0-.8-.3-1.5-.7-2.2 2.5 1.5 4.2 4.2 4.2 7.2A6 6 0 0 1 6 15.5C6 10.5 9.5 6.8 12 2z"/></svg>',
+    flag: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V4"/><path d="M4 4h13l-2.5 4.5L17 13H4"/></svg>',
+    star: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2.5 14.9 8.4 21.4 9.3 16.7 13.9 17.8 20.4 12 17.3 6.2 20.4 7.3 13.9 2.6 9.3 9.1 8.4 12 2.5"/></svg>',
+    globe: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/></svg>',
+    crown: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 17z"/><path d="M4 20h16"/></svg>',
+    medal: '<svg class="aliga-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="6"/><path d="M8.5 9.2 6 3h12l-2.5 6.2"/><path d="m12 11.5.9 1.8 2 .3-1.5 1.4.4 2-1.8-.9-1.8.9.4-2-1.5-1.4 2-.3.9-1.8z"/></svg>'
+  };
+
+  var MISSION_SVG_MAP = {
+    first_trophy: 'trophy',
+    century_goals: 'ball',
+    legend_300: 'flame',
+    national_pillar: 'flag',
+    continental_king: 'star',
+    world_glory: 'globe',
+    elite_90: 'crown',
+    trophy_cabinet: 'medal'
   };
 
   /* ---------- Header Controls (Sound + Roulette + Ranking + Desafios) ---------- */
@@ -358,9 +376,10 @@
 
     var itemsHtml = MISSIONS.map(function (m) {
       var isDone = !!unlockedMissions[m.id];
+      var svgKey = MISSION_SVG_MAP[m.id] || 'trophy';
       return (
         '<div class="aliga-mission-item' + (isDone ? ' is-done' : '') + '">' +
-          '<div class="aliga-mission-badge" aria-hidden="true">' + m.icon + '</div>' +
+          '<div class="aliga-mission-badge" aria-hidden="true">' + (SVG_ICONS[svgKey] || m.icon) + '</div>' +
           '<div class="aliga-mission-info">' +
             '<p class="aliga-mission-name">' + escapeHtml(m.name) + '</p>' +
             '<p class="aliga-mission-desc">' + escapeHtml(m.desc) + '</p>' +
@@ -394,7 +413,9 @@
   }
 
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && modalEl && !modalEl.hidden) closeMissionsModal();
+    if (ev.key !== 'Escape') return;
+    if (modalEl && !modalEl.hidden) closeMissionsModal();
+    if (liveCardModalEl && !liveCardModalEl.hidden) liveCardModalEl.hidden = true;
   });
 
   function getTotalGames(state) {
@@ -653,6 +674,19 @@
             sound: 'epic'
           });
         }
+      }
+    }
+
+    // 8. Cinematic state-reactive stadium lighting tier (sites-cinematograficos §4)
+    if (document.body) {
+      var tier = 'intro';
+      if (s.phase === 'career' || s.phase === 'summary') {
+        if (snap.peakOvr >= 90 || snap.trophiesCount >= 5) tier = 'legend';
+        else if (snap.peakOvr >= 80 || snap.hasCallup || snap.trophiesCount >= 1) tier = 'elite';
+        else tier = 'career';
+      }
+      if (document.body.dataset.aligaTier !== tier) {
+        document.body.dataset.aligaTier = tier;
       }
     }
 

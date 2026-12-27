@@ -774,6 +774,10 @@
         '</div>';
       wrap.appendChild(hero);
     }
+    var thead = el('div', 'cr-table-head');
+    thead.setAttribute('aria-hidden', 'true');
+    thead.innerHTML = '<span>#</span><span>Jogador &amp; Carreira</span><span>OVR</span>';
+    wrap.appendChild(thead);
     var ul = el('ul', 'cr-list');
     for (var i = 0; i < runtime.list.rows.length; i++) {
       var row = runtime.list.rows[i];
