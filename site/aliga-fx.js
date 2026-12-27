@@ -54,6 +54,23 @@
     if (!ac) return;
     var t = ac.currentTime + 0.01;
     try {
+      if (kind === 'kick') {
+        // Punchy leather football kick thump + air whoosh
+        var kOsc = ac.createOscillator();
+        var kGain = ac.createGain();
+        kOsc.type = 'sine';
+        kOsc.frequency.setValueAtTime(175, t);
+        kOsc.frequency.exponentialRampToValueAtTime(44, t + 0.13);
+        kGain.gain.setValueAtTime(0.0001, t);
+        kGain.gain.exponentialRampToValueAtTime(0.24, t + 0.012);
+        kGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        kOsc.connect(kGain);
+        kGain.connect(ac.destination);
+        kOsc.start(t);
+        kOsc.stop(t + 0.18);
+        playTone(ac, 320, t + 0.02, 0.11, 0.055, 'triangle');
+        return;
+      }
       if (kind === 'whistle') {
         // Referee kick-off whistle
         var osc = ac.createOscillator();
