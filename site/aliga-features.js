@@ -2062,18 +2062,103 @@
     }
   }
 
+  var crestMetricsCache = new Map();
+  var crestProbeCanvas = null;
+
+  function applyCrestMetrics(img, m) {
+    if (!m || !img || !img.style) return;
+    img.style.setProperty('--crest-eq-scale', String(m.scale));
+    img.style.setProperty('--crest-eq-x', m.dx + '%');
+    img.style.setProperty('--crest-eq-y', m.dy + '%');
+  }
+
+  function measureAndEqualizeCrest(img) {
+    if (!img || img.dataset.aligaEqDone === '1') return;
+    var src = img.currentSrc || img.getAttribute('src') || '';
+    if (!src || src.indexOf('/media/logos/football/') === -1) return;
+
+    if (crestMetricsCache.has(src)) {
+      img.dataset.aligaEqDone = '1';
+      applyCrestMetrics(img, crestMetricsCache.get(src));
+      return;
+    }
+
+    if (!img.complete || img.naturalWidth === 0) {
+      if (!img.dataset.aligaEqBound) {
+        img.dataset.aligaEqBound = '1';
+        img.addEventListener('load', function () { measureAndEqualizeCrest(img); }, { once: true });
+      }
+      return;
+    }
+
+    img.dataset.aligaEqDone = '1';
+    try {
+      if (!crestProbeCanvas) {
+        crestProbeCanvas = document.createElement('canvas');
+        crestProbeCanvas.width = 64;
+        crestProbeCanvas.height = 64;
+      }
+      var ctx = crestProbeCanvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      var nw = img.naturalWidth || 64;
+      var nh = img.naturalHeight || 64;
+      var fit = Math.min(64 / nw, 64 / nh);
+      var dw = Math.max(1, Math.round(nw * fit));
+      var dh = Math.max(1, Math.round(nh * fit));
+      var ox = Math.floor((64 - dw) / 2);
+      var oy = Math.floor((64 - dh) / 2);
+
+      ctx.clearRect(0, 0, 64, 64);
+      ctx.drawImage(img, ox, oy, dw, dh);
+      var data = ctx.getImageData(0, 0, 64, 64).data;
+      var minX = 64, minY = 64, maxX = -1, maxY = -1;
+      for (var y = 0; y < 64; y++) {
+        for (var x = 0; x < 64; x++) {
+          if (data[(y * 64 + x) * 4 + 3] > 14) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX || maxY < minY) return;
+
+      var fillW = (maxX - minX + 1) / 64;
+      var fillH = (maxY - minY + 1) / 64;
+      var maxDim = Math.max(fillW, fillH);
+      var geoMean = Math.sqrt(fillW * fillH);
+      // Equalize visual mass while ensuring tight shields never clip outside the square pedestal
+      var targetScale = 0.80 / Math.max(0.45, geoMean);
+      var safeCap = 0.94 / Math.max(0.45, maxDim);
+      var scale = Math.max(0.92, Math.min(1.34, Math.min(targetScale, safeCap)));
+
+      var cx = (minX + maxX + 1) / 128;
+      var cy = (minY + maxY + 1) / 128;
+      var dx = Math.max(-8, Math.min(8, Math.round((0.5 - cx) * 100 * 10) / 10));
+      var dy = Math.max(-8, Math.min(8, Math.round((0.5 - cy) * 100 * 10) / 10));
+
+      var metrics = { scale: Math.round(scale * 1000) / 1000, dx: dx, dy: dy };
+      crestMetricsCache.set(src, metrics);
+      applyCrestMetrics(img, metrics);
+    } catch (_e) {}
+  }
+
   function enhance3DEmblems() {
-    var imgs = document.querySelectorAll('main img[src*="/media/logos/football/"]:not([aria-hidden="true"]):not([data-aliga-3d])');
+    var imgs = document.querySelectorAll('main img[src*="/media/logos/football/"]:not([aria-hidden="true"])');
     for (var i = 0; i < imgs.length; i++) {
       var img = imgs[i];
-      img.dataset.aliga3d = '1';
-      var cls = String(img.className || '');
-      var rect = img.getBoundingClientRect ? img.getBoundingClientRect() : null;
-      var bigByRect = rect && (rect.width >= 22 || rect.height >= 22);
-      var bigByClass = /(?:h-(?:7|8|9|10|11|12|14|16|20|full)|max-h-\[|w-\[60%\]|var\(--asset-s)/.test(cls);
-      if (bigByRect || bigByClass) {
-        img.classList.add('aliga-badge-3d-lg');
+      if (!img.dataset.aliga3d) {
+        img.dataset.aliga3d = '1';
+        var cls = String(img.className || '');
+        var rect = img.getBoundingClientRect ? img.getBoundingClientRect() : null;
+        var bigByRect = rect && (rect.width >= 22 || rect.height >= 22);
+        var bigByClass = /(?:h-(?:7|8|9|10|11|12|14|16|20|full)|max-h-\[|w-\[60%\]|var\(--asset-s)/.test(cls);
+        if (bigByRect || bigByClass) {
+          img.classList.add('aliga-badge-3d-lg');
+        }
       }
+      measureAndEqualizeCrest(img);
     }
   }
 

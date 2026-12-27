@@ -131,26 +131,42 @@ body[data-aliga-tier="legend"] .app-layout-content {
 main img[src*="/media/logos/football/"]:not([aria-hidden="true"]),
 .aliga-modal-box img[src*="/media/logos/football/"]:not([aria-hidden="true"]) {
   filter:
-    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.22))
-    drop-shadow(0 2px 1px rgba(3, 6, 11, 0.85))
-    drop-shadow(0 6px 8px rgba(0, 0, 0, 0.56))
-    contrast(1.07)
-    saturate(1.14);
-  transform-style: preserve-3d;
-  transition: transform 0.28s var(--ease-out), filter 0.28s var(--ease-out);
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.24))
+    drop-shadow(0 2px 2px rgba(3, 6, 11, 0.86))
+    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.56))
+    contrast(1.06)
+    saturate(1.12);
+  transform:
+    translate3d(var(--crest-eq-x, 0px), var(--crest-eq-y, 0px), 0)
+    scale(var(--crest-eq-scale, 1));
+  transition: transform 0.26s var(--ease-out), filter 0.26s var(--ease-out);
 }
 
 main img.aliga-badge-3d-lg:not([aria-hidden="true"]),
 .aliga-modal-box img.aliga-badge-3d-lg:not([aria-hidden="true"]) {
-  filter: url(#aliga-crest-3d) contrast(1.06) saturate(1.14);
-  transform: perspective(480px) translateZ(0) rotateX(4deg);
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 255, 255, 0.28))
+    drop-shadow(0 3px 3px rgba(3, 6, 11, 0.88))
+    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6))
+    contrast(1.07)
+    saturate(1.14);
+  transform:
+    perspective(480px)
+    translate3d(var(--crest-eq-x, 0px), var(--crest-eq-y, 0px), 0)
+    rotateX(3deg)
+    scale(var(--crest-eq-scale, 1));
 }
 
 main img[src*="/media/trophies/football/"]:not([aria-hidden="true"]),
 .aliga-modal-box img[src*="/media/trophies/football/"]:not([aria-hidden="true"]) {
-  filter: url(#aliga-trophy-3d) saturate(1.16) brightness(1.04);
-  transform: perspective(480px) translateZ(0) rotateX(5deg);
-  transition: transform 0.28s var(--ease-out), filter 0.28s var(--ease-out);
+  filter:
+    drop-shadow(0 1px 0 rgba(255, 244, 184, 0.35))
+    drop-shadow(0 3px 3px rgba(15, 10, 2, 0.82))
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.58))
+    saturate(1.16)
+    brightness(1.05);
+  transform: perspective(480px) translateZ(0) rotateX(4deg);
+  transition: transform 0.26s var(--ease-out), filter 0.26s var(--ease-out);
 }
 
 main img[src*="/media/flags/"]:not([aria-hidden="true"]) {
@@ -164,19 +180,38 @@ main img[src*="/media/flags/"]:not([aria-hidden="true"]) {
   main button:hover img.aliga-badge-3d-lg:not([aria-hidden="true"]),
   main article:hover img.aliga-badge-3d-lg:not([aria-hidden="true"]),
   main img.aliga-badge-3d-lg:not([aria-hidden="true"]):hover {
-    transform: perspective(480px) translateY(-3px) scale(1.08) rotateX(-6deg) rotateY(8deg);
-    filter: url(#aliga-crest-3d) brightness(1.1) contrast(1.08) saturate(1.2);
+    transform:
+      perspective(480px)
+      translate3d(var(--crest-eq-x, 0px), calc(var(--crest-eq-y, 0px) - 3px), 0)
+      scale(calc(var(--crest-eq-scale, 1) * 1.08))
+      rotateX(-5deg)
+      rotateY(7deg);
+    filter:
+      drop-shadow(0 1px 0 rgba(255, 255, 255, 0.36))
+      drop-shadow(0 4px 4px rgba(3, 6, 11, 0.9))
+      drop-shadow(0 14px 20px rgba(0, 0, 0, 0.65))
+      brightness(1.08)
+      contrast(1.08)
+      saturate(1.18);
   }
 
   main img[src*="/media/trophies/football/"]:not([aria-hidden="true"]):hover,
   main button:hover img[src*="/media/trophies/football/"]:not([aria-hidden="true"]) {
-    transform: perspective(480px) translateY(-3px) scale(1.1) rotateX(-8deg);
-    filter: url(#aliga-trophy-3d) brightness(1.14) saturate(1.22);
+    transform: perspective(480px) translateY(-3px) scale(1.1) rotateX(-7deg);
+    filter:
+      drop-shadow(0 1px 0 rgba(255, 244, 184, 0.45))
+      drop-shadow(0 4px 4px rgba(15, 10, 2, 0.88))
+      drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65))
+      brightness(1.12)
+      saturate(1.22);
   }
 }
 
 main button:active img.aliga-badge-3d-lg:not([aria-hidden="true"]) {
-  transform: perspective(480px) scale(0.95);
+  transform:
+    perspective(480px)
+    translate3d(var(--crest-eq-x, 0px), var(--crest-eq-y, 0px), 0)
+    scale(calc(var(--crest-eq-scale, 1) * 0.95));
 }
 
 /* ============================================================================
@@ -4730,4 +4765,78 @@ header.z-\[400\] .aliga-ball-img {
   .aliga-ball-menu-grid { gap: 7px; }
   .aliga-menu-3d-btn { min-height: 48px; padding-top: 7px; padding-bottom: 7px; }
   .aliga-ball-menu-foot { display: none; }
+}
+
+/* ============================================================================
+ * HD & Equalized Team Crests (Transfer Window, Base Offers, Player Strip, Timeline)
+ * ============================================================================ */
+[data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) {
+  padding: 8px 6px !important;
+}
+
+[data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) span.h-8 {
+  height: auto !important;
+  min-height: 2.35rem !important;
+  line-height: 1.1 !important;
+}
+
+[data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) > div.relative.z-10 > div.min-h-0 {
+  padding: 4px 2px !important;
+}
+
+[data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) > div.relative.z-10 > div.min-h-0 > div {
+  width: 54px !important;
+  height: 54px !important;
+  max-width: 54px !important;
+  max-height: 54px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+}
+
+@media (min-width: 640px) {
+  [data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) > div.relative.z-10 > div.min-h-0 > div {
+    width: 62px !important;
+    height: 62px !important;
+    max-width: 62px !important;
+    max-height: 62px !important;
+  }
+}
+
+[data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) > div.relative.z-10 > div.min-h-0 > div > img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+
+/* Equalize inline club crests in Player Header & Career Timeline rows */
+[data-career-phase="career"] img[src*="/media/logos/football/teams/"]:not(.aliga-badge-3d-lg) {
+  object-fit: contain !important;
+  flex-shrink: 0 !important;
+}
+
+@media (min-width: 1024px) {
+  [data-career-phase="career"] .grid:has(> button img[src*="/media/logos/football/teams/"]) {
+    grid-template-columns: none !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+  [data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) {
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  [data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) .lg\:flex-row {
+    flex-direction: column !important;
+    gap: 2px !important;
+    max-width: 100%;
+  }
+  [data-career-phase="career"] .grid > button:has(img[src*="/media/logos/football/teams/"]) [aria-hidden="true"] {
+    display: none !important;
+  }
 }
