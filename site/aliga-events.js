@@ -167,11 +167,21 @@
       .replace(/"/g, '&quot;');
   }
 
+  var LEGEND_CREST_SVGS = {
+    prodigy_80: '<svg viewBox="0 0 64 64" width="52" height="52" fill="none"><defs><linearGradient id="lg1" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFF7CE"/><stop offset="48%" stop-color="#D3A837"/><stop offset="100%" stop-color="#8A6414"/></linearGradient></defs><polygon points="32,6 39.4,21.2 56.2,23.6 44,35.4 47,52 32,44.1 17,52 20,35.4 7.8,23.6 24.6,21.2" fill="url(#lg1)" stroke="#071626" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="31" r="7" fill="#027A46" stroke="#FFF7CE" stroke-width="2"/></svg>',
+    wonderkid_national: '<svg viewBox="0 0 64 64" width="52" height="52" fill="none"><defs><linearGradient id="lg2" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFF7CE"/><stop offset="50%" stop-color="#D3A837"/><stop offset="100%" stop-color="#8A6414"/></linearGradient></defs><path d="M36 6L16 35h15l-3 23 20-29H33l3-23z" fill="url(#lg2)" stroke="#071626" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+    phenom_leap: '<svg viewBox="0 0 64 64" width="52" height="52" fill="none"><path d="M36 6L16 35h15l-3 23 20-29H33l3-23z" fill="#F2CF66" stroke="#071626" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+    mythic_season: '<svg viewBox="0 0 64 64" width="52" height="52" fill="none"><path d="M32 6c3 11-9 17-9 27 0 5.5 4 9.5 9 9.5s9-4 9-9.5c0-3-1-5.5-2.5-8 8.5 5 14 13.5 14 23A20.5 20.5 0 0 1 11.5 39C11.5 24 23.5 15 32 6z" fill="#F2CF66" stroke="#071626" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+    golden_touch: '<svg viewBox="0 0 64 64" width="52" height="52" fill="none"><path d="M10 46h44l-4-24-11 10-7-16-7 16-11-10-4 24z" fill="#F2CF66" stroke="#071626" stroke-width="2.5" stroke-linejoin="round"/><rect x="12" y="50" width="40" height="6" rx="3" fill="#027A46" stroke="#F2CF66" stroke-width="2"/></svg>',
+    billion_star: '<svg viewBox="0 0 64 64" width="52" height="52" fill="none"><polygon points="32,8 52,24 32,56 12,24" fill="#F2CF66" stroke="#071626" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 24h40M32 8l-9 16 9 32 9-32-9-16z" stroke="#071626" stroke-width="2"/></svg>'
+  };
+
   function showLegendaryModal(ev) {
     if (!ev) return;
     var existing = document.querySelector('.aliga-legend-overlay');
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 
+    var crestSvg = LEGEND_CREST_SVGS[ev.id] || LEGEND_CREST_SVGS.prodigy_80;
     var overlay = document.createElement('div');
     overlay.className = 'aliga-legend-overlay';
     overlay.setAttribute('role', 'dialog');
@@ -180,7 +190,10 @@
     overlay.innerHTML =
       '<div class="aliga-legend-card">' +
         '<div class="aliga-legend-pill">✦ ACONTECIMENTO LENDÁRIO · ' + escapeHtml(ev.odds) + ' ✦</div>' +
-        '<div class="aliga-legend-icon" aria-hidden="true">' + escapeHtml(ev.icon) + '</div>' +
+        '<div class="aliga-legend-icon" aria-hidden="true">' +
+          '<div class="aliga-legend-halo"></div>' +
+          '<span class="aliga-legend-crest-svg">' + crestSvg + '</span>' +
+        '</div>' +
         '<h2 class="aliga-legend-title">' + escapeHtml(ev.title) + '</h2>' +
         '<div class="aliga-legend-boost">' + escapeHtml(ev.boost) + '</div>' +
         '<p class="aliga-legend-desc">' + escapeHtml(ev.desc) + '</p>' +
@@ -196,12 +209,13 @@
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     document.body.appendChild(overlay);
 
+    if (window.__aligaMotion && typeof window.__aligaMotion.mountLegendaryHalo === 'function') {
+      window.__aligaMotion.mountLegendaryHalo(overlay.querySelector('.aliga-legend-halo'));
+    }
+
     if (window.__aligaFX) {
+      // Trigger confetti + stadium flash + epic fanfare WITHOUT duplicating a colliding toast above the modal
       window.__aligaFX.celebrate({
-        kicker: 'Evento Raríssimo · 1 em 1.000',
-        title: ev.title,
-        sub: ev.boost,
-        icon: ev.icon,
         tier: 'epic',
         sound: 'epic',
         confetti: 'epic'

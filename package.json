@@ -17,5 +17,18 @@
     "playwright-core": "^1.66.1",
     "sharp": "^0.35.6",
     "svgo": "^4.1.0"
+  },
+  "dependencies": {
+    "@createjs/tweenjs": "^2.0.0-beta.4",
+    "@motion-canvas/core": "^3.17.2",
+    "animejs": "^5.1.0",
+    "gifenc": "^1.0.3",
+    "konva": "^10.14.0",
+    "lottie-web": "^5.13.0",
+    "lume": "^0.3.0-alpha.46",
+    "motion": "^15.0.3",
+    "ola": "^1.2.2",
+    "shifty": "^3.0.6",
+    "two.js": "^0.8.26"
   }
 }

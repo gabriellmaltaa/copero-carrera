@@ -119,8 +119,23 @@
     currentLang = 'pt';
     try {
       var v = localStorage.getItem(LS_LANG);
-      if (typeof v === 'string' && STR[v] && ['pt', 'es', 'en'].indexOf(v) >= 0) currentLang = v;
-      else if (typeof navigator !== 'undefined' && navigator.language) {
+      if (typeof v === 'string' && STR[v] && ['pt', 'es', 'en'].indexOf(v) >= 0) {
+        currentLang = v;
+        return;
+      }
+      // Prefer active pressed language toggle or <html lang> before OS/browser locale
+      var activeBtn = typeof document !== 'undefined' && document.querySelector('[data-career-phase="intro"] div.inline-flex.rounded-full button[aria-pressed="true"]');
+      if (activeBtn) {
+        var txt = String(activeBtn.textContent || '').trim().toLowerCase();
+        if (txt.indexOf('es') >= 0) { currentLang = 'es'; return; }
+        if (txt.indexOf('en') >= 0) { currentLang = 'en'; return; }
+        if (txt.indexOf('pt') >= 0) { currentLang = 'pt'; return; }
+      }
+      var docLang = typeof document !== 'undefined' ? String(document.documentElement.lang || '').toLowerCase() : '';
+      if (docLang.indexOf('es') === 0) { currentLang = 'es'; return; }
+      if (docLang.indexOf('en') === 0) { currentLang = 'en'; return; }
+      if (docLang.indexOf('pt') === 0) { currentLang = 'pt'; return; }
+      if (typeof navigator !== 'undefined' && navigator.language) {
         var n = String(navigator.language).toLowerCase();
         if (n.indexOf('es') === 0) currentLang = 'es';
         else if (n.indexOf('en') === 0) currentLang = 'en';
@@ -677,8 +692,23 @@
     if (s) s.textContent = subText();
   }
 
+  function refreshModalChrome() {
+    initLang();
+    if (!modalEl) return;
+    var titleEl = modalEl.querySelector('.cr-title');
+    if (titleEl) titleEl.textContent = t('modalTitle') || '';
+    var footEl = modalEl.querySelector('.cr-footnote');
+    if (footEl) footEl.textContent = t('footNote') || '';
+    var closeBtn = modalEl.querySelector('.cr-iconbtn');
+    if (closeBtn) {
+      closeBtn.setAttribute('title', t('close'));
+      closeBtn.setAttribute('aria-label', t('close'));
+    }
+  }
+
   function openModal() {
     var overlay = modalSkeleton();
+    refreshModalChrome();
     if (runtime.modalOpen) return;
     runtime.modalOpen = true;
     overlay.hidden = false;

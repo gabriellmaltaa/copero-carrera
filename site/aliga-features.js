@@ -1755,6 +1755,30 @@
     return count;
   }
 
+  var POSITION_LABELS_BY_LANG = {
+    pt: { GK: 'GOL', CB: 'ZAG', LB: 'LE', RB: 'LD', LWB: 'ALA', RWB: 'ALD', CDM: 'VOL', CM: 'MC', CAM: 'MEI', LM: 'ME', RM: 'MD', LW: 'PE', RW: 'PD', CF: 'SA', ST: 'CA' },
+    es: { GK: 'POR', CB: 'DFC', LB: 'LI', RB: 'LD', LWB: 'CAI', RWB: 'CAD', CDM: 'MCD', CM: 'MC', CAM: 'MCO', LM: 'MI', RM: 'MD', LW: 'EI', RW: 'ED', CF: 'SD', ST: 'DC' },
+    en: { GK: 'GK', CB: 'CB', LB: 'LB', RB: 'RB', LWB: 'LWB', RWB: 'RWB', CDM: 'CDM', CM: 'CM', CAM: 'CAM', LM: 'LM', RM: 'RM', LW: 'LW', RW: 'RW', CF: 'CF', ST: 'ST' }
+  };
+
+  function getActiveLang() {
+    try {
+      var stored = localStorage.getItem('copero:lang') || localStorage.getItem('copero_lang') || localStorage.getItem('lang') || '';
+      var docLang = document.documentElement.getAttribute('lang') || '';
+      var raw = String(stored || docLang || 'pt-BR').toLowerCase();
+      if (raw.indexOf('es') === 0) return 'es';
+      if (raw.indexOf('en') === 0) return 'en';
+    } catch (_) {}
+    return 'pt';
+  }
+
+  function localizePosition(posCode) {
+    var raw = String(posCode || 'ST').trim().toUpperCase();
+    var lang = getActiveLang();
+    var map = POSITION_LABELS_BY_LANG[lang] || POSITION_LABELS_BY_LANG.pt;
+    return map[raw] || raw;
+  }
+
   function buildCareerFromState(s, catalog) {
     if (!s || !s.player) return null;
     var p = s.player;
@@ -1790,7 +1814,7 @@
     return {
       surname: p.lastName || 'CRAQUE',
       shirtNumber: p.preferredNumber || 10,
-      position: p.position || 'CA',
+      position: localizePosition(p.position || (isGK ? 'GK' : 'ST')),
       role: isGK ? 'goalkeeper' : 'outfield',
       overall: overall,
       games: games,
@@ -1809,7 +1833,7 @@
     };
   }
 
-  function buildCardStudioHTML(career, activeId, kicker, title, copyText) {
+  function buildCardStudioHTML(career, activeId, kicker, title, copyText, isModal) {
     var unlocked = getUnlockedPrestige(career);
     var unlockedMap = {};
     for (var u = 0; u < unlocked.length; u++) unlockedMap[unlocked[u].id] = true;
@@ -1841,6 +1865,39 @@
       ? '<div class="aliga-earned-banner">★ VOCÊ DESBLOQUEOU ' + unlocked.length + ' CARD' + (unlocked.length === 1 ? ' LENDÁRIO' : 'S LENDÁRIOS') + ' NESTA CARREIRA: <strong>' + escapeHtml(unlocked[0].label) + '</strong>!</div>'
       : '';
 
+    var stageHTML =
+      '<div class="aliga-card-3d-stage">' +
+        '<div class="aliga-card-3d-wrap">' +
+          '<canvas class="aliga-card-canvas" aria-label="Carta Personalizada A Liga"></canvas>' +
+          '<div class="aliga-card-foil" aria-hidden="true"></div>' +
+        '</div>' +
+      '</div>';
+
+    var skinsHTML =
+      earnedBanner +
+      '<div class="aliga-skin-group-label">Cards Raros &amp; Ultra Lendários · Desbloqueados por mérito</div>' +
+      '<div class="aliga-skin-bar" role="radiogroup" aria-label="Cards Lendários">' + prestigeBtns + '</div>' +
+      '<div class="aliga-skin-group-label">Estilos Clássicos · A Liga</div>' +
+      '<div class="aliga-skin-bar" role="radiogroup" aria-label="Estilos Clássicos">' + classicBtns + '</div>';
+
+    var actionsHTML =
+      '<div class="aliga-card-actions">' +
+        '<p class="aliga-card-copy">' + copyText + '</p>' +
+        '<button type="button" class="aliga-card-btn"><span>Baixar Minha Carta (PNG)</span><span class="aliga-btn-orb" aria-hidden="true">' + SVG_ICONS.download + '</span></button>' +
+      '</div>';
+
+    if (isModal) {
+      return (
+        '<div class="aliga-card-studio-modal-grid">' +
+          '<div class="aliga-card-modal-left">' + stageHTML + '</div>' +
+          '<div class="aliga-card-modal-right">' +
+            skinsHTML +
+            actionsHTML +
+          '</div>' +
+        '</div>'
+      );
+    }
+
     return (
       '<div class="aliga-card-panel-head">' +
         '<div>' +
@@ -1848,22 +1905,10 @@
           '<h3 class="aliga-card-panel-title">' + escapeHtml(title) + '</h3>' +
         '</div>' +
       '</div>' +
-      earnedBanner +
-      '<div class="aliga-skin-group-label">Cards Raros &amp; Ultra Lendários · Desbloqueados por mérito</div>' +
-      '<div class="aliga-skin-bar" role="radiogroup" aria-label="Cards Lendários">' + prestigeBtns + '</div>' +
-      '<div class="aliga-skin-group-label">Estilos Clássicos · A Liga</div>' +
-      '<div class="aliga-skin-bar" role="radiogroup" aria-label="Estilos Clássicos">' + classicBtns + '</div>' +
+      skinsHTML +
       '<div class="aliga-card-panel-body">' +
-        '<div class="aliga-card-3d-stage">' +
-          '<div class="aliga-card-3d-wrap">' +
-            '<canvas class="aliga-card-canvas" aria-label="Carta Personalizada A Liga"></canvas>' +
-            '<div class="aliga-card-foil" aria-hidden="true"></div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="aliga-card-actions">' +
-          '<p class="aliga-card-copy">' + copyText + '</p>' +
-          '<button type="button" class="aliga-card-btn"><span>Baixar Minha Carta (PNG)</span><span class="aliga-btn-orb" aria-hidden="true">' + SVG_ICONS.download + '</span></button>' +
-        '</div>' +
+        stageHTML +
+        actionsHTML +
       '</div>'
     );
   }
@@ -1964,7 +2009,7 @@
       document.body.appendChild(liveCardModalEl);
     }
     liveCardModalEl.innerHTML =
-      '<div class="aliga-modal-box" role="dialog" aria-modal="true" aria-label="Carta A Liga ao vivo">' +
+      '<div class="aliga-modal-box is-card-studio" role="dialog" aria-modal="true" aria-label="Carta A Liga ao vivo">' +
         '<div class="aliga-modal-head">' +
           '<div>' +
             '<p class="aliga-modal-kicker">A Liga · Ao Vivo</p>' +
@@ -1972,8 +2017,8 @@
           '</div>' +
           '<button type="button" class="aliga-modal-close" aria-label="Fechar">&times;</button>' +
         '</div>' +
-        '<div style="padding:14px 16px 20px;overflow-y:auto">' +
-          buildCardStudioHTML(career, initialSkin, 'Estúdio de Cartas A Liga', 'Cards Raros, Lendários & Clássicos', 'Atinja <strong>OVR 90+</strong> para desbloquear o <strong>Ultra Lendário</strong>, conquiste <strong>8× Bola de Ouro</strong> para virar <strong>Deus do Futebol</strong>, ou dê a sorte de um evento <strong>1 em 1.000</strong>!') +
+        '<div class="aliga-card-studio-modal-body">' +
+          buildCardStudioHTML(career, initialSkin, '', '', 'Atinja <strong>OVR 90+</strong> para liberar o <strong>Ultra Lendário</strong>, conquiste <strong>8× Bola de Ouro</strong> para <strong>Deus do Futebol</strong> ou dê a sorte de um evento <strong>1 em 1.000</strong>!', true) +
         '</div>' +
       '</div>';
     liveCardModalEl.querySelector('.aliga-modal-close').addEventListener('click', function () {
@@ -1981,6 +2026,9 @@
     });
     wireCardStudio(liveCardModalEl, career, initialSkin);
     liveCardModalEl.hidden = false;
+    if (window.__aligaMotion && typeof window.__aligaMotion.animateModal === 'function') {
+      try { window.__aligaMotion.animateModal(liveCardModalEl); } catch (_) {}
+    }
   }
 
   function injectALigaCard(summaryEl) {
