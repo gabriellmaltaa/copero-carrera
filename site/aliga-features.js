@@ -355,11 +355,11 @@
       '<div class="aliga-ball-menu-panel" role="dialog" aria-modal="true" aria-label="Menu Futebolístico A Liga">' +
         '<div class="aliga-ball-menu-head">' +
           '<div class="aliga-ball-menu-brand">' +
-            '<span class="aliga-ball-menu-mini" aria-hidden="true">' +
-              '<img src="/media/hud/football-ball-3d.webp" alt="" width="36" height="36" />' +
+            '<span class="aliga-ball-menu-crest" aria-hidden="true">' +
+              '<img src="/media/hud/aliga-crest-3d.webp" alt="" width="44" height="44" />' +
             '</span>' +
             '<div>' +
-              '<p class="aliga-ball-menu-kicker">ARENA A LIGA · 3D</p>' +
+              '<p class="aliga-ball-menu-kicker">A LIGA FUTEBOL · OFICIAL</p>' +
               '<h2 class="aliga-ball-menu-title">Central de Jogo</h2>' +
             '</div>' +
           '</div>' +

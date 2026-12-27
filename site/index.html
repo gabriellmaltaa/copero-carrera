@@ -14,7 +14,7 @@
     <title>A Liga - Simulador de Carreira</title>
     <meta name="description" content="Construa sua carreira no futebol, desbloqueie cards lendários e dispute o TOP 1 de OVR em A Liga." />
     
-    <meta name="theme-color" content="#0b0f17" />
+    <meta name="theme-color" content="#0C243C" />
     
     <meta property="og:title" content="A Liga | Torne-se uma lenda" />
     <meta property="og:description" content="Construa sua carreira no futebol, desbloqueie cards raros e lendários e chegue ao TOP 1 de OVR." />
@@ -40,8 +40,8 @@
     <link rel="stylesheet" href="/fonts/google.css">
 
     <style>
-      :root { --copero-boot-bg: #0d0f0e; --copero-boot-fg: #f5f6f4; }
-      :root.dark { --copero-boot-bg: #0d0f0e; --copero-boot-fg: #f5f6f4; }
+      :root { --copero-boot-bg: #0C243C; --copero-boot-fg: #F5F6EE; }
+      :root.dark { --copero-boot-bg: #0C243C; --copero-boot-fg: #F5F6EE; }
       html[data-app-booting], html[data-app-booting] body { background: var(--copero-boot-bg); }
       html[data-app-booting] body { overflow: hidden; }
       html[data-app-booting] #root { visibility: hidden; }
@@ -49,19 +49,19 @@
       #copero-app-loader {
         position: fixed; inset: 0; z-index: 2147483647; overflow: hidden;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
-        background: var(--copero-boot-bg); color: var(--copero-boot-fg);
+        background: radial-gradient(70% 50% at 50% 35%, rgba(2, 122, 70, 0.24), transparent 70%), var(--copero-boot-bg); color: var(--copero-boot-fg);
       }
       .copero-boot-brand { display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; animation: copero-boot-enter 160ms ease-out 200ms forwards; }
-      .copero-boot-spinner { position: relative; display: flex; width: 84px; height: 84px; align-items: center; justify-content: center; }
+      .copero-boot-spinner { position: relative; display: flex; width: 100px; height: 100px; align-items: center; justify-content: center; }
       .copero-boot-ring {
-        position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #eab308; stroke-width: 2.2;
+        position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #D3A837; stroke-width: 2.4;
       }
-      .copero-boot-track { opacity: .16; }
-      .copero-boot-progress { opacity: .95; stroke-dasharray: 24 76; stroke-linecap: round; animation: copero-boot-trace 1.3s linear infinite; }
-      .copero-boot-mark { display: flex; align-items: center; justify-content: center; color: #eab308; }
-      .copero-boot-mark img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.75)); }
+      .copero-boot-track { opacity: .2; }
+      .copero-boot-progress { opacity: .96; stroke-dasharray: 24 76; stroke-linecap: round; animation: copero-boot-trace 1.3s linear infinite; }
+      .copero-boot-mark { display: flex; align-items: center; justify-content: center; color: #D3A837; }
+      .copero-boot-mark img { width: 72px; height: 72px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65)); }
       .copero-boot-error { display: none; max-width: 280px; align-items: center; gap: 12px; text-align: center; font: 14px/1.5 system-ui, sans-serif; }
-      .copero-boot-error button { border: 1px solid #eab308; border-radius: 6px; padding: 8px 16px; background: #eab308; color: #0b0d0c; font: 700 14px system-ui, sans-serif; cursor: pointer; }
+      .copero-boot-error button { border: 1px solid #D3A837; border-radius: 8px; padding: 8px 16px; background: #027A46; color: #F5F6EE; font: 700 14px system-ui, sans-serif; cursor: pointer; }
       html[data-app-boot-error] .copero-boot-error { display: flex; flex-direction: column; }
       html[data-app-boot-error] .copero-boot-progress { animation: none; }
       html[data-app-boot-error] .copero-boot-brand { animation: none; opacity: 1; }
@@ -85,7 +85,7 @@
         var mc = document.querySelector('meta[name="color-scheme"]');
         if (mc) mc.setAttribute('content', 'dark');
         var mt = document.querySelector('meta[name="theme-color"]');
-        if (mt) mt.setAttribute('content', '#0d0f0e');
+        if (mt) mt.setAttribute('content', '#0C243C');
         var mf = document.querySelector('link[data-theme-favicon]');
         if (mf) mf.setAttribute('href', '/favicon-dark.svg');
       })();
@@ -111,9 +111,9 @@
       <div class="copero-boot-brand" aria-hidden="true">
         <div class="copero-boot-spinner">
           <svg class="copero-boot-ring" viewBox="0 0 96 96"><rect class="copero-boot-track" x="2" y="2" width="92" height="92" rx="14"/><rect class="copero-boot-progress" x="2" y="2" width="92" height="92" rx="14" pathLength="100"/></svg>
-          <span class="copero-boot-mark"><img src="/media/hud/aliga-crest-3d.webp" alt="" width="52" height="52" /></span>
+          <span class="copero-boot-mark"><img src="/media/hud/aliga-logo-official.webp" alt="" width="72" height="72" /></span>
         </div>
-        <span style="font-family:'Barlow Condensed',system-ui,sans-serif;font-size:32px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;line-height:1">A LIGA</span>
+        <span style="font-family:'Barlow Condensed',system-ui,sans-serif;font-size:32px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;line-height:1;color:#F5F6EE">A LIGA FUTEBOL</span>
       </div>
       <div class="copero-boot-error"><span>Não foi possível carregar a página.</span><button type="button" onclick="window.location.reload()">Tentar novamente</button></div>
     </div>

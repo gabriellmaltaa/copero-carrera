@@ -1,13 +1,13 @@
 {
-  "name": "A Liga",
+  "name": "A Liga Futebol",
   "short_name": "A Liga",
-  "description": "A Liga — Simulador de Carreira no Futebol.",
+  "description": "A Liga Futebol — Simulador de Carreira no Futebol.",
   "id": "/",
   "start_url": "/juegos/simulador-carrera",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#18181b",
+  "background_color": "#0C243C",
+  "theme_color": "#0C243C",
   "icons": [
     {
       "src": "/app-icon-192.png",
