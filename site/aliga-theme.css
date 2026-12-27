@@ -2847,6 +2847,188 @@ main button[class*="bg-primary"]::after,
   }
 }
 
+/* ============================================================================
+ * NANO BANANA BROADCAST HUD SYSTEM — Header HUD, 3D Crest & In-Game HUD Plates
+ * Assets in /media/hud/: header-hud.webp, aliga-crest-3d.webp,
+ * player-hud.webp, arena-hud.webp (total < 50 KB)
+ * ============================================================================ */
+
+/* 1. Sculpted Obsidian & Titanium Header HUD + Luminous Gold/Emerald Bottom Rail */
+header {
+  background-color: #080b11 !important;
+  background-image:
+    linear-gradient(180deg, rgba(6, 9, 15, 0.32) 0%, rgba(8, 12, 19, 0.56) 76%, rgba(8, 12, 20, 0.14) 100%),
+    url('/media/hud/header-hud.webp') !important;
+  background-position: center bottom !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  border-bottom: 1px solid rgba(244, 194, 69, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 34px rgba(0, 0, 0, 0.62),
+    0 1px 16px rgba(196, 248, 42, 0.08) !important;
+}
+
+/* 3D Sculpted Champagne-Gold Championship Shield Crest (Nano Banana) */
+.aliga-crest-svg {
+  width: 34px !important;
+  height: 34px !important;
+  background: url('/media/hud/aliga-crest-3d.webp') center / contain no-repeat;
+  filter:
+    drop-shadow(0 3px 7px rgba(0, 0, 0, 0.82))
+    drop-shadow(0 0 10px rgba(244, 194, 69, 0.26));
+  transition: transform 0.24s var(--ease-out), filter 0.24s var(--ease-out);
+}
+
+.aliga-crest-svg > * {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  header a:hover .aliga-crest-svg {
+    transform: scale(1.08) translateY(-1px);
+    filter:
+      drop-shadow(0 5px 10px rgba(0, 0, 0, 0.85))
+      drop-shadow(0 0 14px rgba(244, 194, 69, 0.48));
+  }
+}
+
+/* Metallic Forged Header Title */
+header h1 {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 62%, #ebd089 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
+}
+
+/* Machined Obsidian-Glass Header Tool Controls over Titanium HUD */
+.aliga-tool-btn,
+.aliga-google-btn {
+  background: linear-gradient(180deg, rgba(20, 27, 40, 0.82) 0%, rgba(10, 14, 22, 0.9) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+.aliga-tool-btn.aliga-ranking-btn {
+  border-color: rgba(244, 194, 69, 0.48) !important;
+  background: linear-gradient(180deg, rgba(54, 41, 14, 0.76) 0%, rgba(17, 21, 31, 0.92) 100%) !important;
+}
+
+/* 2. Matchday Gazeta Broadcast Ticker HUD */
+.aliga-gazeta {
+  background-color: #0b1018 !important;
+  background-image:
+    linear-gradient(94deg, rgba(10, 14, 22, 0.36) 0%, rgba(9, 13, 21, 0.64) 55%, rgba(7, 13, 19, 0.52) 100%),
+    url('/media/hud/player-hud.webp') !important;
+  background-position: left center !important;
+  background-size: cover !important;
+  border: 1px solid rgba(244, 194, 69, 0.24) !important;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.025),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.52) !important;
+}
+
+/* 3. Player OVR Scoreboard HUD Plate (Desktop + Mobile) */
+[data-career-phase="career"] .relative.isolate.flex.min-w-0.items-center.overflow-hidden,
+[data-career-phase="summary"] .relative.isolate.flex.min-w-0.items-center.overflow-hidden {
+  background-color: #0b1019 !important;
+  background-image:
+    linear-gradient(92deg, rgba(8, 12, 20, 0.34) 0%, rgba(10, 15, 24, 0.56) 62%, rgba(7, 14, 20, 0.44) 100%),
+    url('/media/hud/player-hud.webp') !important;
+  background-position: left center !important;
+  background-size: cover !important;
+  border: 1px solid rgba(244, 194, 69, 0.3) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 26px rgba(0, 0, 0, 0.52) !important;
+}
+
+/* Sculpted Broadcast Elevation on OVR Rating Square */
+[data-career-phase="career"] .grid > div:first-child > [class*="rounded-[1rem]"],
+[data-career-phase="summary"] .grid > div:first-child > [class*="rounded-[1rem]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.34),
+    0 10px 22px rgba(0, 0, 0, 0.54) !important;
+}
+
+/* 4. Tactical Night-Stadium Arena HUD for Active Decision Panel (Desktop + Mobile) */
+/* Desktop Decision Panel (inside left column of vt grid) */
+@media (min-width: 1024px) {
+  [data-career-phase="career"] .grid > .order-1 > .min-h-0.flex-1 > div,
+  [data-career-phase="summary"] .grid > .order-1 > .min-h-0.flex-1 > div {
+    background-color: #090d14 !important;
+    background-image:
+      linear-gradient(180deg, rgba(7, 11, 18, 0.42) 0%, rgba(7, 11, 18, 0.68) 58%, rgba(6, 9, 15, 0.8) 100%),
+      url('/media/hud/arena-hud.webp') !important;
+    background-position: center !important;
+    background-size: cover !important;
+    border: 1px solid rgba(244, 194, 69, 0.24) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 18px 42px rgba(0, 0, 0, 0.58) !important;
+  }
+
+  /* Subtle carbon broadcast tint on Desktop Career Timeline column */
+  [data-career-phase="career"] .grid > .order-2,
+  [data-career-phase="summary"] .grid > .order-2 {
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: linear-gradient(180deg, rgba(14, 20, 31, 0.86) 0%, rgba(9, 13, 21, 0.92) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* Mobile & Tablet Tactical Arena HUD on Active Decision Panel */
+@media (max-width: 1023px) {
+  [data-career-phase="career"] section > div:first-child > div.flex.flex-col > div:nth-child(3) > div,
+  [data-career-phase="summary"] section:not(.aliga-card-panel) > div:first-child > div.flex.flex-col > div:nth-child(3) > div {
+    background-color: #090d14 !important;
+    background-image:
+      linear-gradient(180deg, rgba(7, 11, 18, 0.44) 0%, rgba(7, 11, 18, 0.7) 58%, rgba(6, 9, 15, 0.82) 100%),
+      url('/media/hud/arena-hud.webp') !important;
+    background-position: center !important;
+    background-size: cover !important;
+    border: 1px solid rgba(244, 194, 69, 0.26) !important;
+    box-shadow:
+      0 0 0 3px rgba(244, 194, 69, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13),
+      0 16px 36px rgba(0, 0, 0, 0.58) !important;
+  }
+
+  /* Club offer cards inside Arena HUD: smoked obsidian glass so crests & league names pop cleanly */
+  [data-career-phase="career"] section > div:first-child > div.flex.flex-col > div:nth-child(3) button {
+    background: linear-gradient(180deg, rgba(16, 23, 35, 0.88) 0%, rgba(10, 14, 23, 0.94) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    overflow: hidden;
+  }
+
+  [data-career-phase="career"] section > div:first-child > div.flex.flex-col > div:nth-child(3) button span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 767px) {
+  .aliga-crest-svg {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .aliga-crest-svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+}
+
 /* Accessibility: Reduced motion snaps directly to final state */
 @media (prefers-reduced-motion: reduce) {
   *,
