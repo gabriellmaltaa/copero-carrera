@@ -235,7 +235,18 @@
   var ballMenuEl = null;
   var ballMenuOpen = false;
 
-  /* ---------- 3D Animated Soccer Ball Kick-Out & Return Flight ---------- */
+  /* ---------- 3D Animated Soccer Ball Kick-Out & Return Flight ----------
+   * Desktop (> 640px): Menu slides in RIGHT -> LEFT, so ball spins counter-clockwise
+   *   (-1080deg) and rockets LEFTWARD leading the menu off the left edge; on close,
+   *   spins clockwise (+1080deg) flying RIGHTWARD back into the header dock.
+   * Mobile (<= 640px): Menu drops DOWNWARD from the top header, so ball spins
+   *   forward/clockwise (+1080deg) and arcs DOWNWARD off the bottom edge; on close,
+   *   spins reverse (-1080deg) flying UPWARD back into the header dock.
+   * ---------------------------------------------------------------------- */
+  function isMobileMenuMode() {
+    return window.innerWidth <= 640;
+  }
+
   function launchBallFlyer(direction, triggerBtn, onDone) {
     var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (reduced) {
@@ -243,11 +254,14 @@
       return;
     }
     var orb = triggerBtn ? (triggerBtn.querySelector('.aliga-ball-orb') || triggerBtn) : null;
-    var rect = orb ? orb.getBoundingClientRect() : { left: window.innerWidth - 52, top: 10, width: 38, height: 38 };
-    var size = Math.max(36, Math.round(rect.width || 38));
+    var rect = orb ? orb.getBoundingClientRect() : { left: window.innerWidth - 54, top: 8, width: 38, height: 38 };
+    var size = Math.max(38, Math.round(rect.width || 38));
+    var mobile = isMobileMenuMode();
 
     var flyer = document.createElement('div');
-    flyer.className = 'aliga-ball-flyer' + (direction === 'in' ? ' is-returning' : '');
+    flyer.className = 'aliga-ball-flyer'
+      + (direction === 'in' ? ' is-returning' : '')
+      + (mobile ? ' is-vertical' : ' is-horizontal');
     flyer.setAttribute('aria-hidden', 'true');
     flyer.style.left = Math.round(rect.left) + 'px';
     flyer.style.top = Math.round(rect.top) + 'px';
@@ -258,30 +272,48 @@
       '<img src="/media/hud/football-ball-3d.webp" alt="" class="aliga-ball-flyer-img" width="' + size + '" height="' + size + '" />';
     document.body.appendChild(flyer);
 
-    var offX = -Math.max(window.innerWidth + 140, 520);
-    var midX = Math.round(offX * 0.42);
-    var midY = Math.min(180, Math.round(window.innerHeight * 0.24));
-    var endY = Math.min(280, Math.round(window.innerHeight * 0.36));
+    var kfOut, kfIn;
+    if (mobile) {
+      // Mobile: menu opens DOWNWARD -> ball spins forward (+1080deg) and shoots DOWNWARD off bottom
+      var offY = Math.max(window.innerHeight + 130, 760);
+      var midY = Math.round(offY * 0.45);
+      var swayX = -Math.min(110, Math.round(window.innerWidth * 0.28));
+      kfOut = [
+        { transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'translate3d(-14px, 42px, 0) scale(1.32) rotate(180deg)', opacity: 1, offset: 0.18 },
+        { transform: 'translate3d(' + swayX + 'px, ' + midY + 'px, 0) scale(1.75) rotate(620deg)', opacity: 1, offset: 0.58 },
+        { transform: 'translate3d(' + Math.round(swayX * 0.65) + 'px, ' + offY + 'px, 0) scale(2.05) rotate(1080deg)', opacity: 0.15 }
+      ];
+      kfIn = [
+        { transform: 'translate3d(' + Math.round(swayX * 0.65) + 'px, ' + offY + 'px, 0) scale(1.95) rotate(1080deg)', opacity: 0.2 },
+        { transform: 'translate3d(' + swayX + 'px, ' + midY + 'px, 0) scale(1.52) rotate(560deg)', opacity: 1, offset: 0.46 },
+        { transform: 'translate3d(-10px, 20px, 0) scale(1.18) rotate(110deg)', opacity: 1, offset: 0.84 },
+        { transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)', opacity: 1 }
+      ];
+    } else {
+      // Desktop: menu opens RIGHT -> LEFT -> ball spins counter-clockwise (-1080deg) and rockets LEFTWARD
+      var offX = -Math.max(window.innerWidth + 150, 720);
+      var midX = Math.round(offX * 0.44);
+      var arcY = Math.min(120, Math.round(window.innerHeight * 0.16));
+      kfOut = [
+        { transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: 'translate3d(-44px, -12px, 0) scale(1.32) rotate(-180deg)', opacity: 1, offset: 0.18 },
+        { transform: 'translate3d(' + midX + 'px, ' + arcY + 'px, 0) scale(1.72) rotate(-620deg)', opacity: 1, offset: 0.56 },
+        { transform: 'translate3d(' + offX + 'px, ' + Math.round(arcY * 1.45) + 'px, 0) scale(2.0) rotate(-1080deg)', opacity: 0.15 }
+      ];
+      kfIn = [
+        { transform: 'translate3d(' + offX + 'px, ' + Math.round(arcY * 1.45) + 'px, 0) scale(1.9) rotate(-1080deg)', opacity: 0.2 },
+        { transform: 'translate3d(' + midX + 'px, ' + arcY + 'px, 0) scale(1.48) rotate(-540deg)', opacity: 1, offset: 0.46 },
+        { transform: 'translate3d(-24px, -10px, 0) scale(1.18) rotate(-110deg)', opacity: 1, offset: 0.84 },
+        { transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)', opacity: 1 }
+      ];
+    }
 
-    var kfOut = [
-      { transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)', opacity: 1 },
-      { transform: 'translate3d(-34px, -16px, 0) scale(1.28) rotate(-140deg)', opacity: 1, offset: 0.18 },
-      { transform: 'translate3d(' + midX + 'px, ' + midY + 'px, 0) scale(1.62) rotate(-480deg)', opacity: 1, offset: 0.56 },
-      { transform: 'translate3d(' + offX + 'px, ' + endY + 'px, 0) scale(1.9) rotate(-860deg)', opacity: 0.15 }
-    ];
-
-    var kfIn = [
-      { transform: 'translate3d(' + offX + 'px, ' + endY + 'px, 0) scale(1.85) rotate(-780deg)', opacity: 0.2 },
-      { transform: 'translate3d(' + midX + 'px, ' + midY + 'px, 0) scale(1.45) rotate(-380deg)', opacity: 1, offset: 0.46 },
-      { transform: 'translate3d(-18px, -10px, 0) scale(1.16) rotate(-75deg)', opacity: 1, offset: 0.84 },
-      { transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)', opacity: 1 }
-    ];
-
-    var dur = direction === 'out' ? 490 : 450;
+    var dur = direction === 'out' ? 540 : 470;
     if (typeof flyer.animate === 'function') {
       var anim = flyer.animate(direction === 'out' ? kfOut : kfIn, {
         duration: dur,
-        easing: direction === 'out' ? 'cubic-bezier(0.22, 0.82, 0.34, 1)' : 'cubic-bezier(0.18, 0.9, 0.28, 1)',
+        easing: direction === 'out' ? 'cubic-bezier(0.2, 0.84, 0.32, 1)' : 'cubic-bezier(0.16, 0.92, 0.28, 1)',
         fill: 'forwards'
       });
       anim.onfinish = function () {
@@ -296,14 +328,19 @@
     }
   }
 
-  function getAuthSummaryLabel() {
-    var userBtn = document.querySelector('.aliga-auth-userbtn');
-    if (userBtn) {
-      var nameEl = userBtn.querySelector('.aliga-auth-username');
-      var txt = nameEl ? (nameEl.textContent || '').trim() : '';
-      return txt || 'Conta conectada';
+  function getAuthStateInfo() {
+    if (window.__aligaAuth && typeof window.__aligaAuth.getUser === 'function') {
+      var u = window.__aligaAuth.getUser();
+      if (u && typeof window.__aligaAuth.getProfile === 'function') {
+        var prof = window.__aligaAuth.getProfile();
+        return {
+          loggedIn: true,
+          name: (prof && (prof.shortName || prof.fullName)) || 'Jogador',
+          sub: (prof && (prof.email || prof.provider)) || 'Conta conectada'
+        };
+      }
     }
-    return 'Google & Email';
+    return { loggedIn: false, name: 'Entrar na Conta', sub: 'Google & Email' };
   }
 
   function renderBallMenu() {
@@ -312,14 +349,14 @@
     var rouletteOn = window.__aligaRoulette ? window.__aligaRoulette.isEnabled() : true;
     var done = Object.keys(unlockedMissions).length;
     var totalM = MISSIONS.length;
-    var authSub = getAuthSummaryLabel();
+    var authInfo = getAuthStateInfo();
 
     ballMenuEl.innerHTML =
       '<div class="aliga-ball-menu-panel" role="dialog" aria-modal="true" aria-label="Menu Futebolístico A Liga">' +
         '<div class="aliga-ball-menu-head">' +
           '<div class="aliga-ball-menu-brand">' +
             '<span class="aliga-ball-menu-mini" aria-hidden="true">' +
-              '<img src="/media/hud/football-ball-3d.webp" alt="" width="34" height="34" />' +
+              '<img src="/media/hud/football-ball-3d.webp" alt="" width="36" height="36" />' +
             '</span>' +
             '<div>' +
               '<p class="aliga-ball-menu-kicker">ARENA A LIGA · 3D</p>' +
@@ -331,32 +368,32 @@
           '</button>' +
         '</div>' +
         '<div class="aliga-ball-menu-grid">' +
-          '<button type="button" class="aliga-menu-3d-btn is-gold" data-ball-action="ranking">' +
+          '<button type="button" class="aliga-menu-3d-btn is-gold" style="--stagger:0" data-ball-action="ranking">' +
             '<span class="aliga-menu-3d-ico" aria-hidden="true">' + SVG_ICONS.trophy + '</span>' +
             '<span class="aliga-menu-3d-copy"><strong>Ranking Global</strong><small>TOP 1 · Maior OVR da Liga</small></span>' +
             '<span class="aliga-menu-3d-pill is-live"><span class="aliga-ranking-dot" aria-hidden="true"></span>AO VIVO</span>' +
           '</button>' +
-          '<button type="button" class="aliga-menu-3d-btn is-emerald" data-ball-action="missions">' +
+          '<button type="button" class="aliga-menu-3d-btn is-emerald" style="--stagger:1" data-ball-action="missions">' +
             '<span class="aliga-menu-3d-ico" aria-hidden="true">' + SVG_ICONS.target + '</span>' +
             '<span class="aliga-menu-3d-copy"><strong>Desafios da Carreira</strong><small>Conquistas e metas oficiais</small></span>' +
             '<span class="aliga-menu-3d-pill">' + done + '/' + totalM + '</span>' +
           '</button>' +
-          '<button type="button" class="aliga-menu-3d-btn is-royal' + (rouletteOn ? ' is-on' : '') + '" data-ball-action="roulette">' +
+          '<button type="button" class="aliga-menu-3d-btn is-royal' + (rouletteOn ? ' is-on' : '') + '" style="--stagger:2" data-ball-action="roulette">' +
             '<span class="aliga-menu-3d-ico" aria-hidden="true">' + SVG_ICONS.roulette + '</span>' +
             '<span class="aliga-menu-3d-copy"><strong>Modo Roleta 3D</strong><small>Sorteio animado de eventos</small></span>' +
             '<span class="aliga-menu-3d-pill">' + (rouletteOn ? 'ATIVADO' : 'DESATIVADO') + '</span>' +
           '</button>' +
-          '<button type="button" class="aliga-menu-3d-btn is-pitch' + (!muted ? ' is-on' : '') + '" data-ball-action="sound">' +
+          '<button type="button" class="aliga-menu-3d-btn is-pitch' + (!muted ? ' is-on' : '') + '" style="--stagger:3" data-ball-action="sound">' +
             '<span class="aliga-menu-3d-ico" aria-hidden="true">' + (muted ? SVG_ICONS.soundOff : SVG_ICONS.soundOn) + '</span>' +
             '<span class="aliga-menu-3d-copy"><strong>Som de Estádio</strong><small>Torcida, apito e chute na bola</small></span>' +
             '<span class="aliga-menu-3d-pill">' + (muted ? 'MUDO' : 'LIGADO') + '</span>' +
           '</button>' +
-          '<button type="button" class="aliga-menu-3d-btn is-pass" data-ball-action="account">' +
+          '<button type="button" class="aliga-menu-3d-btn is-pass" style="--stagger:4" data-ball-action="account">' +
             '<span class="aliga-menu-3d-ico" aria-hidden="true">' + SVG_ICONS.user + '</span>' +
-            '<span class="aliga-menu-3d-copy"><strong>Minha Conta</strong><small>' + escapeHtml(authSub) + '</small></span>' +
-            '<span class="aliga-menu-3d-pill">ACESSAR</span>' +
+            '<span class="aliga-menu-3d-copy"><strong>' + escapeHtml(authInfo.name) + '</strong><small>' + escapeHtml(authInfo.sub) + '</small></span>' +
+            '<span class="aliga-menu-3d-pill">' + (authInfo.loggedIn ? 'SAIR' : 'ENTRAR') + '</span>' +
           '</button>' +
-          '<button type="button" class="aliga-menu-3d-btn is-kickoff" data-ball-action="home">' +
+          '<button type="button" class="aliga-menu-3d-btn is-kickoff" style="--stagger:5" data-ball-action="home">' +
             '<span class="aliga-menu-3d-ico" aria-hidden="true">' + SVG_ICONS.home + '</span>' +
             '<span class="aliga-menu-3d-copy"><strong>Tela Inicial</strong><small>Escolher modo ou nova carreira</small></span>' +
             '<span class="aliga-menu-3d-pill">INÍCIO</span>' +
@@ -384,6 +421,11 @@
           renderBallMenu();
           return;
         }
+        if (action === 'account' && authInfo.loggedIn && window.__aligaAuth && typeof window.__aligaAuth.signOut === 'function') {
+          window.__aligaAuth.signOut();
+          setTimeout(renderBallMenu, 250);
+          return;
+        }
         closeBallMenu(function () {
           if (action === 'ranking') {
             if (window.__coperoRanking && typeof window.__coperoRanking.openModal === 'function') {
@@ -395,8 +437,12 @@
           } else if (action === 'missions') {
             openMissionsModal();
           } else if (action === 'account') {
-            var authBtn = document.querySelector('.aliga-login-trigger, .aliga-auth-userbtn');
-            if (authBtn) authBtn.click();
+            if (window.__aligaAuth && typeof window.__aligaAuth.openModal === 'function') {
+              window.__aligaAuth.openModal('login');
+            } else {
+              var authBtn = document.querySelector('.aliga-login-trigger, .aliga-auth-userbtn');
+              if (authBtn) authBtn.click();
+            }
           } else if (action === 'home') {
             var brandLink = document.querySelector('header a[aria-label="A Liga"]');
             if (brandLink) brandLink.click();
@@ -437,7 +483,7 @@
       requestAnimationFrame(function () {
         if (ballMenuEl) ballMenuEl.classList.add('is-open');
       });
-    }, 115);
+    }, 105);
   }
 
   function closeBallMenu(afterClose) {
@@ -457,7 +503,7 @@
           ballMenuEl.hidden = true;
           ballMenuEl.classList.remove('is-closing');
         }
-      }, 240);
+      }, 260);
     }
 
     if (window.__aligaFX) window.__aligaFX.play('kick');
@@ -467,7 +513,7 @@
         triggerBtn.classList.add('is-landed');
         setTimeout(function () {
           if (triggerBtn) triggerBtn.classList.remove('is-landed');
-        }, 420);
+        }, 440);
       }
     });
 
