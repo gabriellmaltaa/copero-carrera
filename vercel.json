@@ -3,13 +3,52 @@
   "outputDirectory": "site",
   "installCommand": "",
   "buildCommand": "echo build skip",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "functions": {
     "api/[...path].js": {
       "maxDuration": 10
     }
   },
   "rewrites": [
-    { "source": "/juegos/:path*", "destination": "/index.html" },
-    { "source": "/((?!api/|assets/|career-simulator/|fonts/|media/|ranking/|.*\\..*).*)", "destination": "/index.html" }
+    { "source": "/juegos/simulador-carrera", "destination": "/index.html" }
+  ],
+  "redirects": [
+    { "source": "/juegos", "destination": "/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/vendor/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    },
+    {
+      "source": "/media/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
+      ]
+    }
   ]
 }

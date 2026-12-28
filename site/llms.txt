@@ -1,0 +1,12 @@
+# A Liga - Simulador de Carreira no Futebol
+
+> Simulador de carreira de jogador de futebol em navegador (PT-BR, ES e EN) com modos Intensa, Normal e Expressa, roleta de eventos de 4 segundos, cards raros e lendários e ranking online de OVR.
+
+## Páginas Principais
+
+- [Jogar A Liga - Simulador de Carreira](https://copero-carrera.vercel.app/): Simulador interativo gratuito no navegador com criação de jogador, evolução de OVR, roleta de eventos, conquistas e ranking global.
+- [Guia: Como Jogar, Evoluir OVR e Cards Lendários](https://copero-carrera.vercel.app/como-jogar): Explicação detalhada das modalidades, progressão de carreira, raridade dos cards e sistema de conquistas.
+- [Sobre A Liga Futebol](https://copero-carrera.vercel.app/sobre): História e propósito do projeto web gratuito.
+- [Política de Privacidade](https://copero-carrera.vercel.app/privacidade): Transparência sobre armazenamento local, login opcional Google/e-mail e ranking público.
+- [Termos de Uso](https://copero-carrera.vercel.app/termos): Regras de uso e participação no ranking online.
+- [Repositório no GitHub](https://github.com/gabriellmaltaa/copero-carrera): Código-fonte e histórico do projeto.

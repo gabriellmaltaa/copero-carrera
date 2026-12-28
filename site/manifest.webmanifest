@@ -3,7 +3,7 @@
   "short_name": "A Liga",
   "description": "A Liga Futebol — Simulador de Carreira no Futebol.",
   "id": "/",
-  "start_url": "/juegos/simulador-carrera",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0C243C",

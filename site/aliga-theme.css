@@ -227,7 +227,8 @@ header {
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-header h1 {
+header h1,
+header .aliga-brand-wordmark {
   font-family: var(--aliga-font-display);
   font-weight: 700;
   font-size: 1.78rem !important;
@@ -443,7 +444,7 @@ main [role="radiogroup"] button[role="radio"][aria-checked="true"] {
 }
 
 /* Double-Bezel Stadium Hero Frame on Intro */
-[data-career-phase="intro"] img[src*="header2.jpg"] {
+[data-career-phase="intro"] img[src*="header2"] {
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 16px !important;
   box-shadow:
@@ -2486,7 +2487,8 @@ footer {
     translate: none !important;
   }
 
-  header h1 {
+  header h1,
+  header .aliga-brand-wordmark {
     font-size: 1.42rem !important;
   }
 
@@ -2687,7 +2689,8 @@ footer {
 }
 
 @media (max-width: 380px) {
-  header h1 {
+  header h1,
+  header .aliga-brand-wordmark {
     font-size: 1.24rem !important;
   }
   .aliga-crest-svg {
@@ -2818,7 +2821,7 @@ main button[class*="bg-primary"]::after,
   to { opacity: 1; transform: scale(1); }
 }
 
-[data-career-phase="intro"] img[src*="header2.jpg"] {
+[data-career-phase="intro"] img[src*="header2"] {
   border: none !important;
   border-radius: 18px !important;
   box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72) !important;
@@ -2979,7 +2982,8 @@ header {
 }
 
 /* Forged Stadium Championship Header Title */
-header h1 {
+header h1,
+header .aliga-brand-wordmark {
   background: linear-gradient(180deg, #ffffff 0%, #f7fee7 56%, #f4c245 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -3867,7 +3871,8 @@ header {
     drop-shadow(0 0 10px rgba(211, 168, 55, 0.28)) !important;
 }
 
-header h1 {
+header h1,
+header .aliga-brand-wordmark {
   background: linear-gradient(180deg, #F5F6EE 0%, #F5F6EE 58%, #D3A837 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
@@ -4580,7 +4585,7 @@ header.z-\[400\] .aliga-ball-img {
   pointer-events: none;
 }
 
-[data-career-phase="intro"] img[src*="header2.jpg"] {
+[data-career-phase="intro"] img[src*="header2"] {
   -webkit-mask-image: none !important;
   mask-image: none !important;
   border: 1.5px solid rgba(242, 207, 102, 0.62) !important;
@@ -5688,4 +5693,133 @@ div[role="dialog"]:not(.aliga-modal-box):not(.cr-modal) {
   border: 1.5px solid rgba(211, 168, 55, 0.44) !important;
   color: #F5F6EE !important;
   box-shadow: inset 0 1px 0 rgba(245, 246, 238, 0.14), 0 28px 64px rgba(2, 8, 16, 0.84) !important;
+}
+
+/* ============================================================================
+ * Pre-Rendered Editorial Guide & Institutional Trust Bar (Below the Fold)
+ * ============================================================================ */
+.aliga-editorial-guide {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(6, 13, 21, 0.94) 0%, #050a11 100%);
+  border-top: 1px solid rgba(211, 168, 55, 0.22);
+  color: #dbe4ef;
+  padding: 40px 16px 36px;
+}
+.aliga-editorial-inner {
+  max-width: 1024px;
+  margin: 0 auto;
+}
+.aliga-editorial-eyebrow {
+  font-family: var(--aliga-font-ui, system-ui, sans-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #eab308;
+  margin: 0 0 8px;
+}
+.aliga-editorial-inner h2 {
+  font-family: var(--aliga-font-display, system-ui, sans-serif);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #f5f6ee;
+  margin: 0 0 12px;
+}
+.aliga-editorial-lead {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #b7c4d6;
+  max-width: 72ch;
+  margin: 0 0 24px;
+}
+.aliga-editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+@media (max-width: 768px) {
+  .aliga-editorial-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.aliga-editorial-card {
+  background: rgba(12, 29, 48, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.aliga-editorial-card h3 {
+  font-family: var(--aliga-font-ui, system-ui, sans-serif);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #f5f6ee;
+  margin: 0 0 8px;
+}
+.aliga-editorial-card p,
+.aliga-editorial-card li {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #a9b8cc;
+}
+.aliga-editorial-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.aliga-editorial-faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+@media (max-width: 768px) {
+  .aliga-editorial-faq {
+    grid-template-columns: 1fr;
+  }
+}
+.aliga-editorial-faq-item {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.aliga-editorial-faq-item h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f5f6ee;
+  margin: 0 0 6px;
+}
+.aliga-editorial-faq-item p {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #a9b8cc;
+  margin: 0;
+}
+.aliga-trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.82rem;
+  color: #8c9db5;
+}
+.aliga-trust-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.aliga-trust-nav a {
+  color: #d6e2f0;
+  text-decoration: none;
+  font-weight: 500;
+}
+.aliga-trust-nav a:hover {
+  color: #eab308;
+  text-decoration: underline;
 }

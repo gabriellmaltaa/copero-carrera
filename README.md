@@ -1,45 +1,37 @@
-# Copero — Simulador de Carreira (cópia local)
+# A Liga Futebol — Simulador de Carreira Online
 
-Cópia local, **100% offline**, do jogo *Simulador de Carreira* do site
-[copero.com.ar](https://copero.com.ar/juegos/simulador-carrera).
+Simulador gratuito de carreira de jogador de futebol para navegador e celular, publicado em **[https://copero-carrera.vercel.app/](https://copero-carrera.vercel.app/)**.
 
-O jogo original é uma SPA (React + Vite) em que toda a lógica — origens, clubes, ligas,
-copas, eventos, decisões, probabilidades, conquistas e telas — roda no navegador. Por isso
-foi possível espelhar os arquivos do próprio jogo e fazê-lo rodar localmente sem alterar
-as regras.
+Crie seu atleta, escolha entre os modos **Intensa**, **Normal** e **Expressa**, tome decisões estratégicas com **roleta de eventos**, desbloqueie **cards raros e lendários**, cumpra os **8 Desafios A Liga** e dispute o **TOP 1 de OVR no ranking global online**.
 
-![Tela inicial](docs/screenshots/01-intro.png)
+## Páginas e Guias Publicados
 
-## Como jogar
+- **Simulador Principal:** [https://copero-carrera.vercel.app/](https://copero-carrera.vercel.app/)
+- **Guia Oficial (OVR, Roleta e Cards):** [https://copero-carrera.vercel.app/como-jogar](https://copero-carrera.vercel.app/como-jogar)
+- **Sobre o Projeto:** [https://copero-carrera.vercel.app/sobre](https://copero-carrera.vercel.app/sobre)
+- **Privacidade e Termos:** [https://copero-carrera.vercel.app/privacidade](https://copero-carrera.vercel.app/privacidade) · [https://copero-carrera.vercel.app/termos](https://copero-carrera.vercel.app/termos)
 
-Pré-requisito: [Node.js](https://nodejs.org/) 18 ou superior (o servidor local não tem
-dependências externas).
+## Como executar localmente
 
-**Opção 1 — atalho no Windows:** dê dois cliques em `iniciar.cmd`. Ele sobe o servidor e
-abre o navegador em `http://127.0.0.1:5173/juegos/simulador-carrera`.
+Pré-requisito: [Node.js](https://nodejs.org/) 18 ou superior.
+
+**Opção 1 — atalho no Windows:** dê dois cliques em `iniciar.cmd`.
 
 **Opção 2 — terminal:**
 
-```powershell
-cd C:\Users\Malta\copero-carrera
+```bash
 npm start
 # ou: node server.mjs            (porta padrão 5173)
-# ou: node server.mjs 8080       (outra porta)
 ```
 
-Depois abra <http://127.0.0.1:5173/juegos/simulador-carrera>. Deixe a janela do servidor
-aberta enquanto joga; feche-a (ou `Ctrl+C`) para encerrar.
+Depois abra <http://127.0.0.1:5173/>.
 
 ## O que dá para fazer no jogo
 
-- Escolher idioma (ES / EN / PT) — o original já vem em português pelo idioma do navegador.
-- Escolher a modalidade: **Intensa**, **Normal** (1 decisão a cada 2 temporadas) ou
-  **Expressa** (1 decisão a cada 3 temporadas).
-- Definir identidade: sobrenome, número da camisa, perna dominante, nacionalidade (24 países
-  em destaque + "ver mais"), posição (PE, CA, PD, ME, MEI, MD, LE, MC, LD, VOL, ZAG, GOL).
-- Receber ofertas de clubes da base, jogar temporadas, decidir em eventos de carreira
-  (plano alimentar, lesões, polêmicas, propostas, etc.), negociar transferências, ganhar
-  títulos, prêmios individuais e conquistas, e ver o resumo da carreira ao se aposentar.
+- Escolher idioma (**PT-BR / ES / EN**).
+- Escolher a modalidade: **Intensa**, **Normal** (decisões a cada 2 temporadas) ou **Expressa** (decisões a cada 3 temporadas).
+- Definir identidade: sobrenome, número da camisa, perna dominante, nacionalidade e posição (PE, CA, PD, ME, MEI, MD, LE, MC, LD, VOL, ZAG, GOL).
+- Receber ofertas de clubes, girar a **roleta 3D de 4 segundos** em decisões com probabilidade, desbloquear eventos raros e cards especiais de carreira, acompanhar a **Gazeta da Liga** e salvar seu recorde no **Ranking Online via Supabase** (login por e-mail ou Google).
 
 ## O que foi copiado
 
